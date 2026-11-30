@@ -569,7 +569,7 @@ var PRICE = '$9';
    page, so they can't be cracked offline. build.py writes them to gift_hashes.json for the server (apps/_whop-api/sync_gifts.py).
    giftAsk(h) asks the server once; GIFT keeps the old call sites working. */
 var GIFT_OK = {};
-function giftAsk(h){ return fetch('https://app-bizz-api.whop.site/api/verify', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({app:APP_KEY, gift:h})}).then(function(r){ return r.json(); }).then(function(j){ GIFT_OK[h] = !!(j && j.ok && j.valid); return GIFT_OK[h]; }, function(){ return false; }); }
+function giftAsk(h){ return fetch('https://app-bizz-api.whop.site/api/verify', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({app:APP_KEY, gift:h})}).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(j){ if(!j || !j.ok) throw new Error('bad reply'); GIFT_OK[h] = !!j.valid; return GIFT_OK[h]; }); }   // rejects when the check itself failed: that is not a wrong code (11-30)
 var GIFT = { indexOf: function(h){ return GIFT_OK[h] ? 0 : -1; }, some: function(){ return true; }, length: 1 };
 var GIFT_LEGACY = [];   // build.py leaves this empty
 var KEY = 'hbc.v2', PROKEY = 'hbc.pro', FREE_PIECES = 1;
@@ -856,7 +856,7 @@ function unlock(){
     sha256hex(v.toUpperCase().replace(/\s+/g, '')).then(function(hx){ return giftAsk(hx).then(function(){ return hx; }); }).then(function(hx){
       if(GIFT.indexOf(hx) >= 0){ PRO = {gift: hx.slice(0, 12)}; lsSet(PROKEY, PRO); track('pro-gift'); track('gift-' + hx.slice(0, 8)); /* which letter's code: outreach/gift_codes.json maps it */ msg.textContent = ''; renderAll(); say('Pro unlocked. Enjoy!'); }
       else msg.innerHTML = '<span class="err">That code didn\'t match. Check the letters, or use the email you paid with.</span>';
-    });
+    }).catch(function(){ msg.innerHTML = '<span class="err">Couldn\'t reach the checker. Check your connection and try again in a few minutes.</span>'; });
     return;
   }
   unlocking = true; msg.textContent = 'Checking…';
@@ -867,7 +867,7 @@ function unlock(){
       if(j && j.ok && j.valid){ PRO = {email:v.toLowerCase()}; lsSet(PROKEY, PRO); track('pro-unlocked'); msg.textContent = ''; renderAll(); say('Pro unlocked. Thank you!'); }
       else if(j && j.ok){ track('pro-notfound'); msg.innerHTML = '<span class="err">No purchase found for that email. Use the email you typed at checkout. Just paid? Wait a minute and try again.</span>'; }
       else throw new Error('bad reply');
-    }).catch(function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t reach the checker. Check your connection and try again.</span>'; });
+    }).catch(function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t reach the checker. Check your connection and try again in a few minutes.</span>'; });
 }
 
 /* ---------- printing ---------- */
@@ -1045,7 +1045,9 @@ document.addEventListener('click', function(e){
   }
   if(t.id === 'btnRestore'){
     var f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json';
-    f.onchange = function(){ var rd = new FileReader(); rd.onload = function(){ try{ var o = JSON.parse(rd.result); if(!valid(o)) throw 0; MINE = null; $('shareBar').hidden = true; S = o; cleanOver(); renderAll(); say('Backup restored.'); }catch(e){ say('That file is not a Handbell Chart backup.'); } }; if(f.files[0]) rd.readAsText(f.files[0]); };
+    f.onchange = function(){ var rd = new FileReader(); rd.onload = function(){ try{ var o = JSON.parse(rd.result); if(!valid(o)) throw 0;
+      var own = MINE || S; if(!own.example && JSON.stringify(own) !== JSON.stringify(o) && !confirm('Replace everything in Handbell Chart on this device with this backup?\n\nYour choir (' + own.ringers.length + ' ringers) and ' + (own.pieces.length === 1 ? 'your piece' : 'all ' + own.pieces.length + ' pieces') + ' here now will be gone. To keep them, cancel and save a backup first.')) return;
+      MINE = null; $('shareBar').hidden = true; S = o; cleanOver(); renderAll(); say('Backup restored.'); }catch(e){ say('That file is not a Handbell Chart backup.'); } }; if(f.files[0]) rd.readAsText(f.files[0]); };
     f.click(); return;
   }
   if(t.id === 'btnKeepShared'){ if(!confirm('Replace your own choir and pieces on this device with this chart? Cancel, then use "Back to mine" and "Save a backup" if you want to keep a copy of yours.')) return; MINE = null;
@@ -1075,6 +1077,41 @@ document.addEventListener('input', function(e){
   if(t.dataset.name){ var r = ringer(t.dataset.name); if(r){ started(); r.name = t.value.slice(0, 40); renderChart(); renderOut(); save(); } }
 });
 $('proKey').addEventListener('keydown', function(e){ if(e.key === 'Enter') unlock(); });
+
+/* ---------- another tab (or a backup restored on /my/) changed the saved data (11-30, audit B6) ----------
+   The new data is taken at once, so this tab never writes its old copy over it. The page is redrawn at once too, except while the
+   visitor is typing: then when they leave the field. Their place (which event/show/piece is open, cursor, selection) stays. */
+var LATE = false, LEFT = false, PTR = false, EAT = false;
+function isField(el){ return !!el && (/^(TEXTAREA|SELECT)$/.test(el.tagName) || (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|file|range)$/.test(el.type))); }
+function readSaved(){
+  var o = lsGet(KEY, null), cur = (MINE || S).cur; if(!valid(o)) return false;
+  if(o.pieces.some(function(p){ return p.id === cur; })) o.cur = cur;
+  if(MINE){ MINE = o; return false; }   // a shared chart is on screen: "Back to mine" shows the new data
+  S = o; return true;
+}
+function rowId(el){ var d = el && el.dataset || {}; return d.name ? (ringer(d.name) ? d.name : '') : S.cur; }
+function drawSaved(){ closeMenu(); $('title').value = piece().title || ''; renderChoir(); renderPieces(); renderPicker(); renderChart(); renderOut(); }   // no save() here: two tabs would answer each other for ever
+function redraw(){
+  LATE = LEFT = false;
+  var a = document.activeElement, q = '', s = null, b = null;
+  if(a && a !== document.body){ q = Array.prototype.map.call(a.attributes, function(x){ return x.name.indexOf('data-') === 0 ? '[' + x.name + '="' + x.value + '"]' : ''; }).join(''); try{ s = [a.selectionStart, a.selectionEnd]; }catch(e){} }
+  drawSaved();
+  if(!a || a === document.body || document.activeElement === a) return;
+  try{ b = a.id ? document.getElementById(a.id) : q ? document.querySelector(q) : null;
+    if(b){ b.focus({preventScroll: true}); if(s && s[0] != null) b.setSelectionRange(s[0], s[1]); else if(isField(b) && b.select) b.select(); } }catch(e){}
+}
+function drawWhenFree(){ if(!isField(document.activeElement) || !document.hasFocus()) redraw(); else LATE = true; }
+function takeSaved(){
+  var a = document.activeElement, id = rowId(a); if(!readSaved()) return;
+  if(document.activeElement === a && rowId(a) === id) drawWhenFree(); else redraw();   // the row being typed in moved or went away: redraw now
+}
+window.addEventListener('storage', function(e){ if(e.key === KEY) takeSaved(); else if(e.key === PROKEY) takePro(); });
+window.addEventListener('pageshow', function(e){ if(e.persisted){ takePro(); takeSaved(); } });   // Back button: the page slept while the data changed
+document.addEventListener('focusout', function(){ if(LATE){ LEFT = true; setTimeout(function(){ if(LATE && !PTR) redraw(); }, 0); } });
+document.addEventListener('pointerdown', function(e){ PTR = true; EAT = false; if(LATE && !isField(e.target)){ redraw(); EAT = !document.documentElement.contains(e.target); } }, true);   // a button drawn before the change must not act on the new data
+['pointerup', 'pointercancel'].forEach(function(n){ document.addEventListener(n, function(){ PTR = false; if(LATE && LEFT) setTimeout(function(){ if(LATE) redraw(); }, 0); }, true); });
+window.addEventListener('click', function(e){ if(EAT){ EAT = false; e.stopPropagation(); e.preventDefault(); } }, true);
+function takePro(){ PRO = lsGet(PROKEY, {}); renderPro(); drawWhenFree(); }
 
 openShared();
 renderAll();
