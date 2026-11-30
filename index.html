@@ -578,8 +578,23 @@ var LO = 36, HI = 108;   // picker and set selectors: C2..C8
 
 /* ---------- measurement (GoatCounter). Copied from Family Formals: the ?via code follows the visitor down the funnel. ---------- */
 var GC_CODE = 'handbellchart';
+/* Bulk letters (11-30): ?via=hbb0001 for the recipient, ?via=hbb0001-s to pass on. via-<code> keeps the full code (once per tab); funnel copies
+   use the group: hbb = recipient, hbbs = someone they passed it to. A browser that was on hbb0001 and then opens hbb0001-s is the recipient: no
+   via-hbb0001-s; the other way round sends unshare-hbb0001 (same scheme as lesson-slots). Older codes (hbl1-020 ...) are untouched. */
+var BULK_RE = /^hbb\d{4}(-s)?$/, VIA_EV = '', UNSHARE = '';
+function viaList(k){ try{ var a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function viaAdd(k, v){ var a = viaList(k); if(a.indexOf(v) < 0){ a.push(v); try{ localStorage.setItem(k, JSON.stringify(a.slice(-20))); }catch(e){} } }
+function bulkVia(code){   // sets VIA_EV / UNSHARE, returns the funnel group
+  var own = code.replace(/-s$/, ''), pass = own !== code, seen = viaList('hbc.vias'), shared = viaList('hbc.shared'), mine = pass && seen.indexOf(own) >= 0;
+  VIA_EV = mine ? '' : code;
+  if(!pass && seen.indexOf(own) < 0){ if(shared.indexOf(own) >= 0) UNSHARE = own; viaAdd('hbc.vias', own); }
+  if(pass && !mine) viaAdd('hbc.shared', own);
+  try{ if(VIA_EV && sessionStorage.getItem('hbc.viasent') === code) VIA_EV = ''; else if(VIA_EV) sessionStorage.setItem('hbc.viasent', code); }catch(e){}
+  return pass && !mine ? 'hbbs' : 'hbb';
+}
 var SRC = (function(){ try{
   var q = new URLSearchParams(location.search), v = (q.get('via') || '').replace(/[^a-z0-9-]/g, '').slice(0, 20) || (q.get('a') ? 'aff' : '');
+  if(BULK_RE.test(v)) v = bulkVia(v);
   if(v){ sessionStorage.setItem('hbc.src', v); return v; }
   return sessionStorage.getItem('hbc.src') || '';
 }catch(e){ return ''; } })();
@@ -1069,7 +1084,8 @@ if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src 
 (function(){
   var q = new URLSearchParams(location.search);
   var via = (q.get('via') || '').replace(/[^a-z0-9-]/g, '').slice(0, 20), af = (q.get('a') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
-  if(via) track('via-' + via);
+  if(BULK_RE.test(via)){ if(UNSHARE) track('unshare-' + UNSHARE); if(VIA_EV) track('via-' + VIA_EV); }
+  else if(via) track('via-' + via);
   if(af) track('aff-' + af);
   if(q.get('bought') === '1' && !isPro()) setTimeout(function(){ $('proSec').scrollIntoView(); $('proKey').focus(); }, 400);
   if(via.indexOf('selftest') === 0 && q.get('fire') === 'all'){   // live check only (media-a 11-24): every event once, plus its .selftest copy
