@@ -28,6 +28,7 @@ h1{font-weight:800;font-size:clamp(30px,5.2vw,52px);letter-spacing:-.01em}
 h2{font-weight:600;font-size:clamp(22px,3vw,28px)}
 a{color:inherit}
 button,input,select{font:inherit;color:inherit}
+.keyhint{background:#fde7b0;color:#5a3d00;border-radius:6px;padding:1px 8px;font-size:14px}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
@@ -193,7 +194,7 @@ footer{margin:40px 0 30px;color:var(--ink2);font-size:15px}
       <p>Set up your choir once. For each piece, mark the bells it uses and get the table chart. Works for handchimes too. Free, nothing to install, no sign-up.</p>
     </div>
     <ul class="three">
-      <li><b>Nine ringers, not eleven?</b>It drops the top position first, then joins the bass, and keeps the middle in standard pairs.</li>
+      <li><b>Nine ringers, not eleven?</b>The top position goes first, then the bass doubles up, and the busy middle stays in standard pairs. Extra ringers go to the bass.</li>
       <li><b>Someone out on Sunday?</b>Mark them out. The ringers next to them pick up their bells, and you print a change slip.</li>
       <li><b>Print it.</b>A chart for the table and a card for every ringer.</li>
     </ul>
@@ -227,17 +228,20 @@ footer{margin:40px 0 30px;color:var(--ink2);font-size:15px}
         <p>Copy the bells from the "handbells used" chart on the first page of the music. Click a bell to add or remove it.</p></header>
       <div class="row">
         <input type="text" class="title-in" id="title" placeholder="Name of the piece" aria-label="Name of the piece">
+        <label>Key: <select id="keySel" aria-label="Key of the piece"></select></label> <span id="keyHint" class="keyhint" hidden>guessed: check it</span>
       </div>
       <div class="row" style="margin-top:10px">
         <button class="btn ghost small" id="btnAllNat">All naturals in my set</button>
-        <span>Add the key's flats/sharps:</span>
+        <span>Add every:</span>
         <button class="btn ghost small" data-key="70">B♭</button>
         <button class="btn ghost small" data-key="63">E♭</button>
         <button class="btn ghost small" data-key="68">A♭</button>
-        <button class="btn ghost small" data-key="66">F♯</button>
-        <button class="btn ghost small" data-key="61">C♯</button>
+        <button class="btn ghost small" data-key="61">D♭</button>
+        <button class="btn ghost small" data-key="66">G♭</button>
         <button class="btn ghost small" id="btnClear">Clear</button>
       </div>
+      <div class="row" id="spellRow" style="margin-top:10px" hidden></div>
+      <p id="spellNote" style="margin:6px 0 0" hidden>These follow the key. If the music writes one the other way, switch it. A sharp goes to the ringer of the note it raises (G♯ to the G ringer); a flat goes to the ringer of its own letter (A♭ to the A ringer). Written both ways in one piece? The chart gives a bell to one ringer per piece: set the spelling used most, and pencil the other spelling's bars into both ringers' music.</p>
       <div class="kbd-scroll" id="kbdScroll"><div class="kbd" id="kbd"></div></div>
       <div class="row" style="margin-top:14px"><span id="bellStat" class="stat"></span></div>
       <div class="mode" role="group" aria-label="How to assign this piece">
@@ -306,15 +310,21 @@ footer{margin:40px 0 30px;color:var(--ink2);font-size:15px}
     <section class="how" aria-labelledby="hHow">
       <h2 id="hHow">How it assigns the bells</h2>
       <h3>With the standard number of ringers, you get the standard positions</h3>
-      <p>Naturals go in pairs: C4 D4, E4 F4, G4 A4, B4 C5 and so on up to B6 C7. Three octaves make eleven positions, as in the Handbell Musicians of America beginner curriculum. Each sharp or flat goes with the natural just below it: C♯ with C, E♭ with D, F♯ with F, A♭ with G, B♭ with A. Some directors give B♭ to the B ringer instead; click the bell to move it.</p>
+      <p>Naturals go in pairs: C4 D4, E4 F4, G4 A4, B4 C5 and so on up to B6 C7. Three octaves make eleven positions, as in the Handbell Musicians of America beginner curriculum.</p>
+      <h3>A sharp or flat goes with its letter, so it depends on how the music writes it</h3>
+      <p>The same bell can be two notes. Written as G♯5, it belongs to the F5 G5 ringer (G♯ is a G). Written as A♭5, it belongs to the A5 B5 ringer (A♭ is an A). In the same way D♯ goes to the D ringer and E♭ to the E ringer. So set each piece's key in step 2: the key signature's notes are spelled its way, and so are the usual extra notes (G♭ in A♭ major, G♯ and F♯ in A minor). Until you set it, the tool guesses the key from the sharps and flats you picked and shows its guess. Any single note can be switched under the bell picker.</p>
+      <h3>Four and five octaves: extra ringers only in the bass</h3>
+      <p>Bells above C7 don't get ringers of their own. The 6s ringers take them four-in-hand, one octave pair in each hand: the E6 F6 ringer also rings E7 and F7, the C6 D6 ringer D7 (and C♯7 with C♯6), the B6 C7 ringer B7 and C8. So eleven ringers cover C4 up to C8. Only the bass adds ringers: one for G3 A3 B3 in a four-octave set (twelve ringers), three for C3 to B3 in a five-octave set (fourteen). These are the counts in the Allured system that most American choirs use. Allured interleaves the five-octave bass (C3 E3 / D3 F3 / G3 A3 B3); this tool keeps each bass ringer's bells next to each other (C3 D3 / E3 F3 / G3 A3 B3), so move bells by hand if you interleave.</p>
+      <h3>More or fewer ringers than standard</h3>
+      <p>Extra ringers go to the bass first, then to C4 D4 and E4 F4, then to the busy middle. The four-in-hand 6/7 positions are not split. With fewer ringers in a set that has 7s, the top position (B6 C7) goes first, by octave: B6 and B7 to the A5 B5 ringer, C7 and C8 to the C6 D6 ringer, as in the Handbell Musicians of America handout on ringing with fewer people. After that the light ends join, as below.</p>
       <h3>With fewer ringers, the light ends join first</h3>
-      <p>The same curriculum says the bass bells have less rhythmic variety, the middle (battery) is the busy core, C6 to C7 carries the melody, and G6 to C7 rings a little less often. So with fewer ringers the top position goes first, then the bass bells join up, and the middle stays in standard pairs as long as it can.</p>
+      <p>The same curriculum says the bass bells have less rhythmic variety, the middle (battery) is the busy core, C6 to C7 carries the melody, and G6 to C7 rings a little less often. So in three octaves the top position goes first, then the bass bells join up, and the middle stays in standard pairs as long as it can.</p>
       <h3>Positions stay put from piece to piece</h3>
-      <p>Usual positions come from your whole set, so Mary is on G4 A4 in every piece. If a piece only uses part of the set, choose "Even out for this piece". Ringers marked 🔒 keep their usual bells either way.</p>
+      <p>Usual positions come from your whole set, so Mary is on G4 A4 in every piece. Only a sharp or flat can change hands, when one piece writes it as a sharp and another as a flat. If a piece only uses part of the set, choose "Even out for this piece". Ringers marked 🔒 keep their usual bells either way.</p>
       <h3>When someone is out</h3>
       <ul>
-        <li><b>Neighbors cover:</b> the ringers on either side take the missing bells, lower half to the one below, upper half to the one above.</li>
-        <li><b>High bells to the same note an octave down:</b> a missing treble bell (C6 and up) goes to someone who already rings that note an octave lower, like B6 to the B5 ringer. This is from a Handbell Musicians of America class handout, which says it works best when those ringers can ring four-in-hand. Lower bells still go to the neighbors.</li>
+        <li><b>Neighbors cover:</b> the ringers on either side take the missing bells, lower half to the one below, upper half to the one above. A 7 goes along with its 6, to whoever takes the 6. If that is more than they can ring, the missing ringer's 7s are left out this week first (they only double the 6s); if it is still too much, up to two more ringers on each side (four at the end of the table) share the stretch, and nobody further away changes.</li>
+        <li><b>High bells to the same note an octave down:</b> a missing bell from C6 up goes to the ringer who already rings that note one octave lower, if they have room, like B6 to the B5 ringer. This is from a Handbell Musicians of America class handout ("have the Position 7 and 8 ringers pick up the B6/7 and C7/8"), which says it works best when those ringers can ring four-in-hand. So B6 and C7 take their B7 and C8 along; for lower bells (C6 to A6) the 7 goes to a treble neighbor instead, so no battery ringer holds three octaves of one note. A sharp or flat goes with its letter. When there is no room an octave lower, the change slip says so and the neighbors take the bell.</li>
       </ul>
       <h3>What it can't see</h3>
       <p>It doesn't read your music, so it can't tell when two of one ringer's bells sound together. Look over the hard passages and move a bell if needed. Four bells is a normal load: two in hand, two on the table. More means more picking up and putting down.</p>
@@ -334,67 +344,152 @@ footer{margin:40px 0 30px;color:var(--ink2);font-size:15px}
 var HB = (function(){
   var LETTERS = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
   var FLATS   = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
-  var MIXED   = ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];   // the usual spellings: C#, Eb, F#, Ab, Bb
-  var STEP    = [0,0,1,1,2,3,3,4,4,5,5,6];           // diatonic step of each pitch class (accidentals share the natural below)
-  function isNat(m){ return LETTERS[((m%12)+12)%12].length === 1; }
+  var SHARP_U = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+  var FLAT_U  = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+  var ACC = [1, 3, 6, 8, 10];
+  /* How a sharp/flat is written decides who rings it (E, S1): a sharp goes with the letter it raises (G♯5 -> the F5G5 ringer),
+     a flat with its own letter (A♭5 -> the A5B5 ringer). One physical bell, two possible owners, so every piece carries a spelling:
+     {pitch class: '#' or 'b'}. NEUTRAL is the guess for a lone accidental: C♯ (D minor), E♭, F♯ (G major / G minor), G♯ (A minor), B♭ (F major). */
+  var NEUTRAL = {1:'#', 3:'b', 6:'#', 8:'#', 10:'b'};
+  var FLAT_KEYS = [10, 3, 8, 1, 6], SHARP_KEYS = [6, 1, 8, 3, 10];   // key-signature order: B♭ E♭ A♭ D♭ G♭ / F♯ C♯ G♯ D♯ A♯
+  var STEP = [0,0,1,1,2,3,3,4,4,5,5,6];                              // diatonic step of each natural
+  var TOP = 96;   // C7, top of the standard 3-octave set. Above it no ringer is added: the 7s and 8s double onto the 6s ringers (E, S1, S2)
+  function pc(m){ return ((m%12)+12)%12; }
+  function isNat(m){ return LETTERS[pc(m)].length === 1; }
   function octave(m){ return Math.floor(m/12) - 1; }
-  function name(m, flats){ var pc = ((m%12)+12)%12; return (flats ? FLATS : LETTERS)[pc] + octave(m); }
-  function label(m){ return MIXED[((m%12)+12)%12] + octave(m); }
+  function spellOf(spell, m){ var s = spell && spell[pc(m)]; return s === 'b' || s === '#' ? s : NEUTRAL[pc(m)]; }
+  function letterNat(m, spell){ return isNat(m) ? m : spellOf(spell, m) === 'b' ? m + 1 : m - 1; }   // the natural whose ringer takes m
+  function name(m, flats){ return (flats ? FLATS : LETTERS)[pc(m)] + octave(m); }
+  function label(m, spell){ return (isNat(m) ? LETTERS[pc(m)] : (spellOf(spell, m) === 'b' ? FLAT_U : SHARP_U)[pc(m)]) + octave(m); }
   function both(m){ return isNat(m) ? name(m) : name(m) + '/' + name(m, true); }
-  function letter(m){ return LETTERS[((m%12)+12)%12].charAt(0); }   // natural letter; for accidentals, the natural below
+  function letter(m, spell){ return LETTERS[pc(letterNat(m, spell))]; }
   function parse(s){
     var x = /^([A-Ga-g])([#b♯♭]?)(-?\d)$/.exec(String(s).trim()); if(!x) return null;
-    var pc = {C:0,D:2,E:4,F:5,G:7,A:9,B:11}[x[1].toUpperCase()];
-    if(x[2]==='#'||x[2]==='♯') pc++; if(x[2]==='b'||x[2]==='♭') pc--;
-    return (parseInt(x[3],10)+1)*12 + pc;
+    var p = {C:0,D:2,E:4,F:5,G:7,A:9,B:11}[x[1].toUpperCase()];
+    if(x[2]==='#'||x[2]==='♯') p++; if(x[2]==='b'||x[2]==='♭') p--;
+    return (parseInt(x[3],10)+1)*12 + p;
   }
-  /* D1: standard positions pair adjacent naturals on a grid anchored at C4D4, E4F4, G4A4, B4C5 ... B6C7.
-     A sharp/flat belongs to the position of the natural just below it (C# with C, Eb with D, F# with F, Ab with G, Bb with A). */
-  function diat(m){ return (octave(m))*7 + STEP[((m%12)+12)%12]; }
-  function unit(m){ return Math.floor((diat(m) - 28) / 2); }   // 28 = diat(C4)
+  /* A key is [k, minor]: k = -5..5 (flats negative), minor = 0/1. keySpell(): the key signature's notes take its spelling (r3 director #4);
+     in a major key the next note of the signature order does too (G♭ in A♭, A♯ in E); in a minor key the raised 7th and 6th are sharps
+     (G♯ F♯ in A minor, C♯ in D minor); every other black key takes NEUTRAL. */
+  var MAJ = {'-5':'D♭','-4':'A♭','-3':'E♭','-2':'B♭','-1':'F','0':'C','1':'G','2':'D','3':'A','4':'E','5':'B'};
+  var MIN = {'-5':'B♭','-4':'F','-3':'C','-2':'G','-1':'D','0':'A','1':'E','2':'B','3':'F♯','4':'C♯','5':'G♯'};
+  function validKey(key){ return Array.isArray(key) && key.length === 2 && key[0] === Math.round(key[0]) && key[0] >= -5 && key[0] <= 5 && (key[1] === 0 || key[1] === 1); }
+  function keyName(key){ return validKey(key) ? (key[1] ? MIN[key[0]] + ' minor' : MAJ[key[0]] + ' major') : ''; }
+  function sigOf(k){ return k < 0 ? FLAT_KEYS.slice(0, -k) : SHARP_KEYS.slice(0, k); }
+  function keySpell(key){
+    var k = key[0], s = {}; ACC.forEach(function(p){ s[p] = NEUTRAL[p]; });
+    if(k < 0 && k > -5) s[FLAT_KEYS[-k]] = 'b'; else if(k > 0 && k < 5) s[SHARP_KEYS[k]] = '#';   // next in signature order, major and minor (r4: A♭ in G minor, D♭ in C minor)
+    if(key[1]){   // minor: raised 7th and 6th, ♯4 (V/V) and the Picardy third are sharps (r4 director N3, code #9)
+      var t = (((7 * k) % 12 + 12) % 12 + 9) % 12;
+      [(t + 11) % 12, (t + 9) % 12, (t + 6) % 12, (t + 4) % 12].forEach(function(p){ if(s[p]) s[p] = '#'; });
+    }
+    sigOf(k).forEach(function(p){ s[p] = k < 0 ? 'b' : '#'; });
+    return s;
+  }
+  /* guessKey(bells): the signature that best explains the black keys used. A signature note should be there about as often as a natural
+     (once per octave): each missing bell of it costs 1.5, and a signature note not used at all 1 more; a black key outside the signature
+     costs 1 per bell. Ties go to the side whose first signature notes are used most, then fewer accidentals, then flats (r4 code #1,
+     director N2: E major + A♯ in two octaves was guessed as D♭ major). Weights tuned 12-04 on random pieces in known keys plus chromatic
+     notes (r4code/guess_rate.js: 20/49/136 of ~3300 misspell a signature note at 0.1/0.25/0.4 chromatic notes per octave, was 29/83/319).
+     Minor when the minor key's raised 7th is a black key used in two or more octaves. */
+  function guessKey(bells){
+    var cnt = {}, nat = 0; (bells || []).forEach(function(m){ if(isNat(m)) nat++; else cnt[pc(m)] = (cnt[pc(m)] || 0) + 1; });
+    var avg = Math.max(1, nat / 7), best = 0, bestC = 1e9;
+    function side(k){ var ch = k < 0 ? FLAT_KEYS : SHARP_KEYS; return ch.reduce(function(acc, p, i){ return acc + (cnt[p] || 0) * (5 - i); }, 0); }
+    [0,-1,1,-2,2,-3,3,-4,4,-5,5].forEach(function(k){
+      var sig = sigOf(k), c = 0;
+      ACC.forEach(function(p){ var n = cnt[p] || 0; c += sig.indexOf(p) >= 0 ? 1.5 * Math.max(0, avg - n) + (n ? 0 : 1) : n; });
+      if(c < bestC - 1e-9 || (Math.abs(c - bestC) <= 1e-9 && Math.abs(k) === Math.abs(best) && side(k) > side(best))){ bestC = c; best = k; }
+    });
+    var t = (((7 * best) % 12 + 12) % 12 + 9) % 12, lt = (t + 11) % 12;
+    return [best, NEUTRAL[lt] && sigOf(best).indexOf(lt) < 0 && (cnt[lt] || 0) >= 2 ? 1 : 0];
+  }
+  /* autoSpell(bells, over, key): the piece's spelling, from its key (or the guessed key), then the director's own switches (over). */
+  function autoSpell(bells, over, key){
+    var s = keySpell(validKey(key) ? key : guessKey(bells));
+    if(over) ACC.forEach(function(p){ if(over[p] === 'b' || over[p] === '#') s[p] = over[p]; });
+    return s;
+  }
+  /* D1 / S1: standard positions pair adjacent naturals on a grid anchored at C4D4, E4F4, G4A4, B4C5 ... B6C7. */
+  function diat(m){ return octave(m)*7 + STEP[pc(m)]; }
+  function unit(m, spell){ return Math.floor((diat(letterNat(m, spell)) - 28) / 2); }   // 28 = diat(C4)
   function range(lo, hi){ var r = []; for(var m = lo; m <= hi; m++) r.push(m); return r; }
   function naturals(lo, hi){ return range(lo, hi).filter(isNat); }
   function sorted(bells){ var seen = {}, r = []; bells.forEach(function(m){ m = +m; if(!seen[m]){ seen[m] = 1; r.push(m); } }); return r.sort(function(a,b){ return a-b; }); }
-  function standardCount(bells){ var u = {}; sorted(bells).forEach(function(m){ u[unit(m)] = 1; }); return Object.keys(u).length; }
+  /* doubles(): a bell above C7 whose note an octave down is in the set (lo..hi) gets no ringer of its own: it is rung four-in-hand by
+     the ringer of that note. A flat counts by its letter (B♭7 doubles with B6 even when B♭6 is not in the set; r3 code #2).
+     anchorOf() = the bell it goes with. */
+  function inSet(x, lo, hi){ return x >= lo && (hi === undefined || hi === null || x <= hi); }
+  function doubles(m, lo, hi, spell){
+    if(m > TOP && inSet(m - 12, lo, hi)) return true;
+    var n = letterNat(m, spell); return n !== m && n > TOP && inSet(n - 12, lo, hi);
+  }
+  function anchorOf(m, lo, hi, spell){ return (m > TOP && inSet(m - 12, lo, hi)) ? m - 12 : letterNat(m, spell) - 12; }
+  function anchorCore(m, lo, hi, spell){ while(doubles(m, lo, hi, spell)) m = anchorOf(m, lo, hi, spell); return m; }
+  /* unitFn(lo, hi, spell): the standard position of each bell of the set lo..hi.
+     From C4 up: the pairs above. Below C4 (S1, Allured): the bass naturals in groups of up to three, the top group largest:
+     G3A3B3 is one ringer in 4 octaves (12 ringers), C3-B3 is three ringers in 5 octaves (14 ringers). */
+  function unitFn(lo, hi, spell){
+    var bass = naturals(lo, Math.min(hi, 59)), g = Math.ceil(bass.length / 3), map = {};
+    if(g){
+      var size = Math.floor(bass.length / g), big = bass.length - size * g, i = 0;
+      for(var k = 0; k < g; k++){ var s = size + (k >= g - big ? 1 : 0); for(var j = 0; j < s; j++) map[bass[i++]] = k - g; }
+    }
+    return function(m){ var n = letterNat(m, spell); return map[n] !== undefined ? map[n] : (g && n < bass[0]) ? -g - 1 : (g && n < 60) ? -1 : unit(n); };
+  }
+  /* standardInfo(lo, hi): the standard ringer count for a set = positions from C4 up + bass ringers. Bells above C7 add none (E, S1). */
+  function standardInfo(lo, hi){
+    var u = unitFn(lo, hi), up = {}, bass = {}, treble = 0, own = 0;
+    naturals(lo, hi).forEach(function(m){ if(doubles(m, lo, hi)){ treble++; return; } if(m > TOP) own++; (m < 60 ? bass : up)[u(m)] = 1; });
+    var b = Object.keys(bass).length, a = Object.keys(up).length;
+    return {total:a + b, upper:a, bass:b, treble:treble, trebleOwn:own};   // trebleOwn: naturals above C7 with no octave below in the set
+  }
+  function standardCount(bells){ var b = sorted(bells); return b.length ? standardInfo(b[0], b[b.length-1]).total : 0; }
 
   /* How busy a bell is, from D1 "Generalities": bass bells (C4-F4) have "less rhythmic variety"; the battery (G4-B5) is
      "the core of the harmony" and busy; C6-C7 "generally responsible for the melody"; G6-C7 "play a little less often".
      Below C4 and above C7 (4-5 octave sets) ring least. Sharps/flats ring less than naturals in most music. */
   function weight(m){
-    var n = isNat(m) ? m : m - 1, w = n < 60 ? 0.45 : n < 67 ? 0.6 : n < 91 ? 1 : n <= 96 ? 0.6 : 0.35;
+    var n = isNat(m) ? m : m - 1, w = n < 60 ? 0.45 : n < 67 ? 0.6 : n < 91 ? 1 : n <= 96 ? 0.6 : 0.2;   // above C7: 0.2, a four-in-hand double (r3 director #7)
     return isNat(m) ? w : w * 0.6;
   }
-  /* weigher(lo, hi, bells): weights for one choir set and one piece.
+  /* weigher(lo, hi, bells, spell): weights for one choir set and one piece.
      - In a set inside C4..C7 (2-3 octaves) the bands are relative: the lowest 4 naturals are the bass (0.6), the top 4 the
        high treble (0.6), the rest 1.0. So in a 2-octave G4-G6 set, G4-C5 counts as bass (review r2 #4).
      - A sharp/flat the piece uses in two or more octaves is treated as a key note and weighs like a natural (review r2 #3:
        in E-flat, B-flat/E-flat/A-flat are scale notes, not rare accidentals). */
-  function weigher(lo, hi, bells){
+  function weigher(lo, hi, bells, spell){
     var rel = lo >= 60 && hi <= 96, nat = rel ? naturals(lo, hi) : [], band = {};
     nat.forEach(function(m, i){ band[m] = (i < 4 || i >= nat.length - 4) ? 0.6 : 1; });
-    var pcCount = {}; (bells || []).forEach(function(m){ if(!isNat(m)) pcCount[((m%12)+12)%12] = (pcCount[((m%12)+12)%12] || 0) + 1; });
+    var pcCount = {}; (bells || []).forEach(function(m){ if(!isNat(m)) pcCount[pc(m)] = (pcCount[pc(m)] || 0) + 1; });
     return function(m){
-      var n = isNat(m) ? m : m - 1, w = band[n] !== undefined ? band[n] : weight(n);
-      return isNat(m) || pcCount[((m%12)+12)%12] >= 2 ? w : w * 0.6;
+      var n = letterNat(m, spell), w = band[n] !== undefined ? band[n] : weight(n);
+      return isNat(m) || pcCount[pc(m)] >= 2 ? w : w * 0.6;
     };
   }
+  var WIDEN = 2;    // r3 director #3: covering one absence re-splits at most two more ringers on each side, never the whole table
   var LIMIT = 4;     // most work one ringer should get when covering: two busy positions (a busy pair with both sharps/flats is 3.2)
   /* Cost of one ringer's bells: work squared (so work spreads evenly), plus a penalty past 6 bells (too much picking up). */
   function groupCost(work, count){ return work * work + Math.max(0, count - 6) * 1.5; }
-  function cutCost(a, b){            // cost of putting a split between neighbouring bells a < b
-    if(unit(a) !== unit(b)) return 0;  // between standard positions: free
-    return isNat(b) ? 0.6 : 3;         // inside a position: splitting two naturals = 0.6, tearing a sharp/flat off its natural = 3
+  /* cost of putting a split between neighbouring bells a < b: free between positions; inside a position, splitting two naturals = 0.6,
+     tearing a sharp/flat off the natural it belongs to = 3 (a sharp sits above its natural, a flat below its natural). */
+  function cutCost(a, b, u, spell){
+    u = u || function(m){ return unit(m, spell); };
+    if(u(a) !== u(b)) return 0;
+    var tear = (!isNat(b) && letterNat(b, spell) === a) || (!isNat(a) && letterNat(a, spell) === b);
+    return tear ? 3 : 0.6;
   }
-  function units(b){ var g = [], last = null; b.forEach(function(m){ if(last === null || unit(m) !== last){ g.push([]); last = unit(m); } g[g.length-1].push(m); }); return g; }
+  function units(b, u){ var g = [], last = null; b.forEach(function(m){ if(last === null || u(m) !== last){ g.push([]); last = u(m); } g[g.length-1].push(m); }); return g; }
   /* Split the piece's bells, low to high, into n contiguous groups at the lowest total cost.
-     n equal to the standard count gives exactly the standard positions. */
-  function plan(bells, n, wfn){
-    wfn = wfn || weight;
+     n equal to the number of standard positions gives exactly the standard positions. u = position of a bell (default: the C4D4 grid). */
+  function plan(bells, n, wfn, u, spell, hard, fence){
+    wfn = wfn || weight; u = u || function(m){ return unit(m, spell); };
     var b = sorted(bells), B = b.length;
     n = Math.floor(+n) || 0;
     if(n < 1 || B === 0) return [];
     if(n > B) n = B;
-    var u = units(b); if(u.length === n) return u;
+    var g0 = units(b, u); if(g0.length === n) return g0;
     var pre = [0]; b.forEach(function(m, i){ pre.push(pre[i] + wfn(m)); });
     var INF = 1e18, dp = [], from = [];
     for(var k = 0; k <= n; k++){ dp.push(new Array(B+1).fill(INF)); from.push(new Array(B+1).fill(-1)); }
@@ -403,7 +498,7 @@ var HB = (function(){
       for(var i = k; i <= B - (n - k); i++){
         for(var j = k - 1; j < i; j++){
           if(dp[k-1][j] >= INF) continue;
-          var c = dp[k-1][j] + groupCost(pre[i] - pre[j], i - j) + (j > 0 ? cutCost(b[j-1], b[j]) : 0);
+          var c = dp[k-1][j] + groupCost(pre[i] - pre[j], i - j) + (fence && fence.some(function(f){ return b[j] < f && b[i-1] >= f; }) ? 50 : 0) + (j > 0 ? cutCost(b[j-1], b[j], u, spell) + (hard && hard(b[j-1], b[j]) ? 50 : 0) : 0);
           if(c < dp[k][i] - 1e-9){ dp[k][i] = c; from[k][i] = j; }
         }
       }
@@ -413,96 +508,195 @@ var HB = (function(){
     return groups;
   }
   function work(bells, wfn){ wfn = wfn || weight; return bells.reduce(function(s, m){ return s + wfn(m); }, 0); }
-
   /* An assignment is {bell: ringerId}. order = ringer ids low to high on the table. */
   function fromGroups(groups, ids){ var a = {}; groups.forEach(function(g, i){ g.forEach(function(m){ a[m] = ids[i]; }); }); return a; }
+  function fromGroupsInto(a, groups, ids){ groups.forEach(function(g, i){ g.forEach(function(m){ a[m] = ids[i]; }); }); }
   function bellsOf(assign, id){ return sorted(Object.keys(assign).filter(function(m){ return assign[m] === id; }).map(Number)); }
   function loads(assign){ var l = {}; Object.keys(assign).forEach(function(m){ l[assign[m]] = (l[assign[m]]||0) + 1; }); return l; }
 
-  /* home(): the choir's usual positions for its whole set lo..hi. Positions are cut on the naturals only, and each sharp/flat
-     then follows the natural just below it, so a ringer's place never depends on which accidentals a piece happens to use. */
+  /* grow(): more ringers than standard positions. Split one position at a time (r3 director #1; E: "only in the bass are additional
+     ringers needed"): first the bass groups of three, then C4D4 / E4F4, then the bass pairs, then the middle (busiest first); a position holding
+     four-in-hand 7s is split only when nothing else is left. A split gives the lower half the fewer bells (the heavier ones). */
+  function grow(U, n, W, anch){
+    var g = U.map(function(x){ return x.slice(); });
+    // order: bass groups of three, then C4D4/E4F4, then bass pairs, then the middle (r4 director N9: no one-bell bass positions before C4D4 is split)
+    function key(x){ var bass = x[x.length-1] < 60; return [x.some(function(m){ return anch[m]; }) ? 1 : 0, bass ? (x.length >= 3 ? 0 : 2) : x[0] < 67 ? 1 : 3, -x.length, -work(x, W)]; }
+    function less(p, q){ for(var i = 0; i < p.length; i++){ if(p[i] < q[i] - 1e-9) return true; if(p[i] > q[i] + 1e-9) return false; } return false; }
+    while(g.length < n){
+      var best = -1, bk = null;
+      g.forEach(function(x, i){ if(x.length < 2) return; var k = key(x); if(bk === null || less(k, bk)){ bk = k; best = i; } });
+      if(best < 0) break;
+      var x = g[best], h = Math.floor(x.length / 2);
+      g.splice(best, 1, x.slice(0, h), x.slice(h));
+    }
+    return g;
+  }
+  /* home(): the choir's usual positions for its whole set lo..hi, on the naturals only (a sharp/flat's ringer depends on how the piece
+     spells it, so it is decided per piece in usual()).
+     - Naturals above C7 go to the ringer of the same letter an octave down (four-in-hand; their weight counts on that ringer).
+     - Standard number of ringers: the standard positions. More: grow(). Fewer: in a set with 7s, the top position (B6 C7) goes first,
+       by octave, to the ringers of B5 and C6 (D4: "have the Position 7 and 8 ringers pick up the B6/7 and C7/8"; r3 director #2), then
+       the lowest-cost merges (plan) as in 3 octaves. */
   function home(lo, hi, ids){
-    var a = {}, nat = naturals(lo, hi);
-    fromGroupsInto(a, plan(nat, ids.length, weigher(lo, hi)), ids);
-    range(lo, hi).forEach(function(m){ if(!isNat(m)) a[m] = a[m-1] !== undefined ? a[m-1] : a[m+1]; });
+    var a = {}, n = ids.length, nat = naturals(lo, hi), wb = weigher(lo, hi), u = unitFn(lo, hi), extra = {}, anch = {}, vac = [];
+    function dbl(m){ return doubles(m, lo, hi); }
+    var core = nat.filter(function(m){ return !dbl(m); }), treb = nat.filter(dbl);
+    treb.forEach(function(m){ var x = anchorCore(m, lo, hi); extra[x] = (extra[x] || 0) + wb(m); anch[x] = 1; });
+    var U = units(core, u);
+    if(n < U.length && treb.length && U.length > 1){
+      var top = U[U.length - 1];
+      if(top.every(function(m){ return core.indexOf(m - 12) >= 0 && top.indexOf(m - 12) < 0; })){
+        vac = top; U = U.slice(0, -1);
+        core = core.filter(function(m){ return top.indexOf(m) < 0; });
+        vac.forEach(function(m){ extra[m - 12] = (extra[m - 12] || 0) + wb(m) + (extra[m] || 0); delete extra[m]; });
+      }
+    }
+    // r4 director N7: with fewer ringers, merges stay out of the battery (G4-B5): the bass, C4-F4 and the treble join first
+    var fence = core.some(function(m){ return m < 67; }) && core.some(function(m){ return m >= 84; }) ? [67, 84] : null;
+    var W = function(m){ return wb(m) + (extra[m] || 0); }, heavyU = {};
+    Object.keys(extra).forEach(function(m){ heavyU[u(+m)] = 1; });
+    var hard = function(x, y){ return u(x) === u(y) && (heavyU[u(x)] || (fence && x >= 67 && y < 84)); };   // a position holding octave doubles is not cut; nor a battery pair when there is a fence
+    fromGroupsInto(a, n >= U.length ? grow(U, n, W, anch) : plan(core, n, W, u, null, hard, fence), ids);
+    vac.forEach(function(m){ a[m] = a[m - 12]; });
+    treb.forEach(function(m){ a[m] = a[m - 12]; });
     Object.keys(a).forEach(function(k){ if(a[k] === undefined) delete a[k]; });
     return a;
   }
-  /* The choir's usual positions come from its whole bell set, so a ringer keeps the same place from piece to piece.
-     usual(): this piece's bells keep their usual ringer; a bell outside the set goes to whoever has the nearest bell. */
-  function usual(bells, home){
-    var a = {}, hb = sorted(Object.keys(home).map(Number));
+  function setOf(home){ var hb = sorted(Object.keys(home).map(Number)); return {hb:hb, lo:hb.length ? hb[0] : 0, hi:hb.length ? hb[hb.length-1] : 0}; }
+  /* usual(): this piece's bells with their usual ringer. A sharp/flat goes to the ringer of its letter as spelled (fallback: the
+     natural on its other side). A bell above C7 goes with the same note an octave down. A bell outside the set goes to whoever has
+     the nearest bell. */
+  function usual(bells, home, spell){
+    var a = {}, st = setOf(home), hb = st.hb;
     if(!hb.length) return a;
-    sorted(bells).forEach(function(m){
-      if(home[m] !== undefined){ a[m] = home[m]; return; }
+    function own(m){
+      if(home[m] !== undefined) return home[m];
+      if(doubles(m, st.lo, st.hi, spell)) return own(anchorOf(m, st.lo, st.hi, spell));
+      if(!isNat(m)){ var t = letterNat(m, spell), o = t > m ? m - 1 : m + 1; if(home[t] !== undefined) return home[t]; if(home[o] !== undefined) return home[o]; }
       var best = hb[0]; hb.forEach(function(x){ if(Math.abs(x - m) < Math.abs(best - m)) best = x; });
-      a[m] = home[best];
-    });
+      return home[best];
+    }
+    sorted(bells).forEach(function(m){ a[m] = own(m); });
     return a;
   }
   /* balanced(): split this piece's bells evenly among the ringers, except locked ringers, who keep their usual bells.
-     Unlocked ringers between two locked ones share the bells between them, so the table order never changes. */
-  function balanced(bells, order, home, locked, wfn){
-    var b = sorted(bells), a = {}, base = usual(b, home), fixed = {};
+     Unlocked ringers between two locked ones share the bells between them, so the table order never changes.
+     Bells above C7 are not split out: each follows the same note an octave down, and a position holding them is not cut (r3 director #10). */
+  function balanced(bells, order, home, locked, wfn, spell){
+    wfn = wfn || weight;
+    var all = sorted(bells), st = setOf(home), lo = st.hb.length ? st.lo : (all.length ? all[0] : 0), hi = st.hb.length ? st.hi : (all.length ? all[all.length-1] : 0);
+    var base = usual(all, home, spell), a = {}, fixed = {}, u = unitFn(lo, hi, spell);
+    // followers: the 7s/8s, plus B6/C7 that home() gave out by octave (held with B5/C6 by a ringer who has none of the bells between)
+    // and the sharps/flats that go with those. They are not split; each goes with its anchor (r3 code fuzz: a locked ringer's octave
+    // bell must not stretch their span over other people's bells).
+    function homePair(n){ var x = n - 12; if(!(n >= 84 && n <= TOP && home[x] !== undefined && home[x] === home[n])) return false;
+      for(var y = x + 1; y < n; y++) if(home[y] !== undefined && home[y] !== home[n]) return true; return false; }
+    var inP = {}; all.forEach(function(m){ inP[m] = 1; });
+    function anc(m){
+      if(doubles(m, lo, hi, spell)) return anchorOf(m, lo, hi, spell);
+      if(isNat(m)) return homePair(m) && (base[m] === undefined || base[m] === home[m]) ? m - 12 : null;   // B6 with B5 (when B5 is not here: stays with its usual ringer, r4 code #7)
+      var n = letterNat(m, spell); return base[m] === home[n] && (doubles(n, lo, hi, spell) || anc(n) !== null) ? n : null;   // B♭6 with its B6, even when B6 is not in the piece
+    }
+    function anchorC(m){ var x = m; while(anc(x) !== null) x = anc(x); return x; }
+    function isT(m){ return anc(m) !== null; }
+    function octHome(m){ var n = letterNat(m, spell); return homePair(n) && base[m] === home[n]; }
+    var b = all.filter(function(m){ return !isT(m); }), T = all.filter(isT), extra = {}, inB = {}, heavyU = {};
+    b.forEach(function(m){ inB[m] = 1; });
+    T.forEach(function(m){ var x = anchorC(m); if(inB[x]){ extra[x] = (extra[x] || 0) + wfn(m); heavyU[u(x)] = 1; } });
+    var w2 = function(m){ return wfn(m) + (extra[m] || 0); };
+    var hard = function(x, y){ return u(x) === u(y) && heavyU[u(x)]; };
     order.forEach(function(id){ if(locked[id]) b.forEach(function(m){ if(base[m] === id){ a[m] = id; fixed[m] = 1; } }); });
     var seg = [], segBells = [];
     function flush(){
       if(!seg.length) return;
-      if(segBells.length) fromGroupsInto(a, plan(segBells, seg.length, wfn), seg);
+      if(segBells.length) fromGroupsInto(a, plan(segBells, seg.length, w2, u, spell, hard), seg);
       seg = []; segBells = [];
     }
     var free = b.filter(function(m){ return !fixed[m]; }), fi = 0;
     order.forEach(function(id){
       if(!locked[id]){ seg.push(id); return; }
-      var mine = b.filter(function(m){ return a[m] === id; });
-      var lim = mine.length ? mine[0] : null;
-      if(lim === null){ seg.push(id); return; }            // locked but nothing in this piece: acts like a free ringer
-      while(fi < free.length && free[fi] < lim){ segBells.push(free[fi]); fi++; }
+      var mine = b.filter(function(m){ return a[m] === id && !homePair(letterNat(m, spell)); });   // an octave bell (B6 given out by octave) does not stretch the span
+      if(!mine.length) return;   // locked with nothing (or only 7s) here: keeps what they have, takes nothing (r3 code #1b; r4 director N10)
+      while(fi < free.length && free[fi] < mine[0]){ segBells.push(free[fi]); fi++; }
       flush();
       var top = mine[mine.length-1]; while(fi < free.length && free[fi] < top){ a[free[fi]] = id; fi++; }   // gaps inside a locked span stay with that ringer
     });
     while(fi < free.length){ segBells.push(free[fi]); fi++; }
     if(seg.length) flush(); else if(segBells.length){ var last = order.filter(function(id){ return locked[id]; }).pop(); segBells.forEach(function(m){ a[m] = last; }); }
+    T.forEach(function(m){
+      if(locked[base[m]]){ a[m] = base[m]; return; }
+      var x = anchorC(m);
+      if(a[x] !== undefined){ a[m] = a[x]; return; }   // with its anchor, wherever it went (r4 code #5)
+      for(var y = m; anc(y) !== null; y = anc(y)) if(octHome(y)){ a[m] = base[m]; return; }   // B6/C7 given out by octave, B5/C6 not in this piece: stays with its usual ringer
+      var best = null; b.forEach(function(y){ if(fixed[y] || locked[a[y]]) return; if(best === null || Math.abs(y - x) < Math.abs(best - x)) best = y; });   // r3 code #1a: never to a locked ringer
+      a[m] = best !== null ? a[best] : base[m];
+    });
     return a;
   }
-  function fromGroupsInto(a, groups, ids){ groups.forEach(function(g, i){ g.forEach(function(m){ a[m] = ids[i]; }); }); }
 
   /* Someone is out. Two ways (D4, D5):
      'near'   - the absent ringers next to each other are one block; the nearest ringer on each side takes the block's bells
-                (lower part down, upper part up, everyone keeps their own). If that leaves someone past LIMIT, the ringers
-                around the gap re-split their stretch of table among themselves, one more on each side at a time.
-                Bells never cross: the table order stays bass to treble (review r2 #1).
-     'octave' - a missing bell from C6 up goes to someone who rings the same note an octave away and has room
-                (D4: B6 to the B5 ringer, C7 to the C6 ringer); its sharp/flat follows it; everything else as 'near'.
-     Returns {assign, moves:[{bell, from, to}]}; to is null when nobody is left to take a bell. */
-  function cover(assign, order, absent, how, wfn){
-    wfn = wfn || weight;
+                (lower part down, upper part up, everyone keeps their own). If that leaves someone past LIMIT, the stretch from one
+                more ringer on each side is re-split among them, and no further (r3 director #3: a Sunday absence must not move the
+                whole table). Bells never cross: the table order stays bass to treble (review r2 #1).
+     'octave' - a missing bell from C6 up goes to the ringer who has the same note exactly one octave lower, if they have room for it
+                and the sharps/flats that follow it (D4: B6 to the B5 ringer, C7 to the C6 ringer; r3 code #3, #10); its 7s then go to
+                the neighbors instead of making three octaves in one hand (r3 director #6); everything else as 'near'.
+     A bell above C7 that its ringer holds four-in-hand with the note an octave down follows that bell.
+     u = the set's positions (unitFn), so bass groups are not cut for free (r3 code #9). Returns {assign, moves:[{bell, from, to}]};
+     to is null when nobody is left to take a bell. */
+  function cover(assign, order, absent, how, wfn, spell, u){
+    wfn = wfn || weight; u = u || function(m){ return unit(m, spell); };
     var isOut = {}; absent.forEach(function(id){ isOut[id] = 1; });
     var here = order.filter(function(id){ return !isOut[id]; });
     var bells = sorted(Object.keys(assign).map(Number)), out = {};
     bells.forEach(function(m){ out[m] = assign[m]; });
-    function owned(id){ return bells.filter(function(m){ return out[m] === id; }); }
-    function w(id){ return work(owned(id), wfn); }
     if(!here.length){
       var none = {}; bells.forEach(function(m){ if(!isOut[assign[m]]) none[m] = assign[m]; });
       return {assign:none, moves: bells.filter(function(m){ return isOut[assign[m]]; }).map(function(m){ return {bell:m, from:assign[m], to:null}; })};
     }
+    /* dbl[m] = the bell m goes with (same ringer):
+       - a bell above C7 with the same note an octave (or two) down, or with its letter's octave below (B♭7 with B6);
+       - B6/C7-type bells a ringer holds apart from the rest of their bells (given out by octave): with that ringer's nearest lower bell
+         (its octave when it is here; r4 code #7: also when B5/C6 is not in the piece);
+       - a sharp/flat with its letter (r4 director N5: the 12-03 rule holds on the week chart too). */
+    var dbl = {};
+    function sameOwner(x, m){ return assign[x] !== undefined && assign[x] === assign[m]; }
+    bells.forEach(function(m){
+      var n = letterNat(m, spell), c = [];
+      if(m > TOP || n > TOP){ c = [m - 12]; if(n !== m && n > TOP) c.push(n - 12); c.push(m - 24); if(n !== m) c.unshift(n); }   // a sharp/flat goes with its letter first (G♭7 with G7)
+      for(var i = 0; i < c.length; i++) if(sameOwner(c[i], m)){ dbl[m] = c[i]; return; }   // r4 code #6: skip candidates held by someone else
+      if(m >= 84 && m <= TOP && (isNat(m) || !sameOwner(n, m))){
+        var own = bells.filter(function(y){ return y < m && assign[y] === assign[m] && (isNat(y) || !isNat(m)); }), y = sameOwner(m - 12, m) && isNat(m) ? m - 12 : own.length ? own[own.length - 1] : null;
+        if(y !== null && bells.some(function(z){ return z > y && z < m && assign[z] !== assign[m]; })) dbl[m] = y;
+      }
+    });
+    bells.forEach(function(m){ var n = letterNat(m, spell); if(n !== m && dbl[m] === undefined && sameOwner(n, m)) dbl[m] = n; });
+    function sync(){ for(var k = 0; k < 4; k++) bells.forEach(function(m){ if(dbl[m] !== undefined) out[m] = out[dbl[m]]; }); }
+    function owned(id){ return bells.filter(function(m){ return out[m] === id; }); }
+    function w(id){ return work(owned(id), wfn); }
+    function dw(m){ return wfn(m) + bells.filter(function(x){ return dbl[x] === m; }).reduce(function(s, x){ return s + dw(x); }, 0); }
+    var picked = {}, noRoom = [], left = [];
+    /* 'octave': a missing natural from C6 up goes to whoever holds the same note exactly one octave lower in the usual chart (not a bell
+       just picked up: r4 code #2), if they have room for it and everything that follows it. Its sharps/flats go with it. For the top
+       position (B6, C7) its 7/8 go along too (D4: "pick up the B6/7 and C7/8"; E: the 8s are held three in one hand); below that the
+       7s are let go to the neighbors, so a battery ringer never holds three octaves (r3 director #6, r4 director N6). Picked bells are
+       not re-split later (r4 code #4). */
     if(how === 'octave'){
-      bells.forEach(function(m){
-        if(!isOut[assign[m]] || m < 84) return;
-        if(!isNat(m) && assign[m - 1] === assign[m]){ if(!isOut[out[m - 1]]) out[m] = out[m - 1]; return; }   // follows its natural
-        var best = null, bestKey = null;
-        here.forEach(function(r){
-          var hold = bells.filter(function(x){ return out[x] === r && x !== m && (x - m) % 12 === 0; });
-          if(!hold.length || w(r) + wfn(m) > LIMIT) return;
-          var key = Math.min.apply(null, hold.map(function(x){ return Math.abs(x - m); })) * 100 + w(r);
-          if(bestKey === null || key < bestKey){ bestKey = key; best = r; }
-        });
-        if(best !== null) out[m] = best;
+      bells.filter(function(m){ return isNat(m) && dbl[m] === undefined && m >= 84 && isOut[assign[m]]; }).forEach(function(m){
+        var r = assign[m - 12];
+        if(r === undefined || isOut[r]) return;
+        if(assign[m - 24] === r) return;
+        var accs = bells.filter(function(x){ return dbl[x] === m && Math.abs(x - m) === 1; }), keep = m >= 95, rel = [];
+        if(!keep) [m].concat(accs).forEach(function(z){ bells.forEach(function(x){ if(dbl[x] === z && x - z >= 11) rel.push(x); }); });
+        var save = {}; rel.forEach(function(x){ save[x] = dbl[x]; delete dbl[x]; });
+        if(w(r) + dw(m) > LIMIT + 1e-9){ rel.forEach(function(x){ dbl[x] = save[x]; }); noRoom.push(m); return; }
+        out[m] = r; picked[m] = 1; sync();
       });
     }
+    var core = bells.filter(function(m){ return dbl[m] === undefined && !picked[m]; });
     function place(i, j){                                   // block = order[i..j], all absent
-      var ids = order.slice(i, j + 1), list = bells.filter(function(m){ return ids.indexOf(out[m]) >= 0; });
+      var ids = order.slice(i, j + 1), list = core.filter(function(m){ return ids.indexOf(out[m]) >= 0; });
       if(!list.length) return;
       var dn = [], up = [];
       for(var p = i - 1; p >= 0; p--) if(!isOut[order[p]]) dn.push(order[p]);
@@ -510,31 +704,43 @@ var HB = (function(){
       var save = {}; bells.forEach(function(m){ save[m] = out[m]; });
       function restore(){ bells.forEach(function(m){ out[m] = save[m]; }); }
       // step 1: nearest neighbours only, each keeps their own bells
-      var d = dn.length ? dn[0] : null, u = up.length ? up[0] : null, wd = d ? w(d) : 0, wu = u ? w(u) : 0;
-      var lo = d ? 0 : list.length, hi = u ? list.length : 0;
-      if(!d) lo = 0; if(!u) hi = list.length;
-      var bestC = 1e18, cut = d ? list.length : 0;
-      if(d && u){
-        for(var c = 0; c <= list.length; c++){
-          var tear = (c > 0 && c < list.length) ? cutCost(list[c-1], list[c]) : 0;
-          var a1 = wd + work(list.slice(0, c), wfn), a2 = wu + work(list.slice(c), wfn);
-          var cost = tear * 1.5 + Math.abs(a1 - a2) + Math.max(0, Math.max(a1, a2) - LIMIT) * 10;
-          if(cost < bestC){ bestC = cost; cut = c; }
+      var d = dn.length ? dn[0] : null, uu = up.length ? up[0] : null, wd = d ? w(d) : 0, wu = uu ? w(uu) : 0;
+      function split(){   // best cut of the block between the two neighbours (a 7 counts with its 6)
+        var wd = d ? w(d) : 0, wu = uu ? w(uu) : 0, bestC = 1e18, cut = d ? list.length : 0;
+        list.forEach(function(m){ out[m] = undefined; }); sync(); wd = d ? w(d) : 0; wu = uu ? w(uu) : 0;
+        if(d && uu){
+          for(var c = 0; c <= list.length; c++){
+            var tear = (c > 0 && c < list.length) ? cutCost(list[c-1], list[c], u, spell) : 0;
+            var a1 = wd + work(list.slice(0, c), dw), a2 = wu + work(list.slice(c), dw);
+            var cost = tear * 1.5 + Math.abs(a1 - a2) + Math.max(0, Math.max(a1, a2) - LIMIT) * 10;
+            if(cost < bestC){ bestC = cost; cut = c; }
+          }
         }
+        list.forEach(function(m, k){ out[m] = k < cut ? d : uu; });
+        sync();
+        return Math.max(d ? w(d) : 0, uu ? w(uu) : 0);
       }
-      list.forEach(function(m, k){ out[m] = k < cut ? d : u; });
-      var worst = Math.max(d ? w(d) : 0, u ? w(u) : 0);
+      var worst = split();
       if(worst <= LIMIT + 1e-9) return;
-      // step 2: widen one ringer per side at a time and re-split that stretch (order kept, nobody crosses)
-      var best = null, bestWorst = worst, bestState = {}; bells.forEach(function(m){ bestState[m] = out[m]; });
-      for(var k = 2; k <= Math.max(dn.length, up.length); k++){
+      // step 1b: too much. The missing ringer's 7s only double their 6s: leave them out this week if that is enough (r4 director N4)
+      var sevens = bells.filter(function(x){ return x > TOP && dbl[x] !== undefined && ids.indexOf(assign[x]) >= 0; });
+      if(sevens.length){
+        var sd = {}; sevens.forEach(function(x){ sd[x] = dbl[x]; delete dbl[x]; out[x] = null; });
+        if(split() <= LIMIT + 0.5 + 1e-9){ left = left.concat(sevens); return; }   // a little over beats moving more people (the page warns)
+        sevens.forEach(function(x){ dbl[x] = sd[x]; }); split();
+      }
+      // step 2: one more ringer on each side, then (only if still over) two more (four on one side at the end of the table); re-split that stretch (order kept, nobody crosses)
+      var bestWorst = worst, bestState = {}; bells.forEach(function(m){ bestState[m] = out[m]; });
+      var reach = 1 + WIDEN * (dn.length && up.length ? 1 : 2);   // at the end of the table all the help comes from one side
+      for(var k = 2; k <= Math.min(reach, Math.max(dn.length, up.length)); k++){
         restore();
         var loI = dn.length ? order.indexOf(dn[Math.min(k, dn.length) - 1]) : i, hiI = up.length ? order.indexOf(up[Math.min(k, up.length) - 1]) : j;
         var span = order.slice(loI, hiI + 1), seg = span.filter(function(id){ return !isOut[id]; });   // whole stretch, absent ones inside it too
-        var segBells = sorted(bells.filter(function(m){ return span.indexOf(out[m]) >= 0; }));
-        var g = plan(segBells, seg.length, wfn);
+        var segBells = sorted(core.filter(function(m){ return span.indexOf(out[m]) >= 0; }));
+        var g = plan(segBells, seg.length, dw, u, spell);
         segBells.forEach(function(m){ out[m] = undefined; });
         g.forEach(function(grp, q){ grp.forEach(function(m){ out[m] = seg[q]; }); });
+        sync();
         var ww = Math.max.apply(null, seg.map(w));
         if(ww < bestWorst - 1e-9){ bestWorst = ww; bells.forEach(function(m){ bestState[m] = out[m]; }); }
         if(ww <= LIMIT + 1e-9) break;
@@ -546,12 +752,17 @@ var HB = (function(){
       var j = i; while(j + 1 < order.length && isOut[order[j + 1]]) j++;
       place(i, j); i = j;
     }
-    var moves = bells.filter(function(m){ return out[m] !== assign[m]; }).map(function(m){ return {bell:m, from:assign[m], to:out[m]}; });
-    return {assign:out, moves:moves};
+    sync();
+    left.forEach(function(x){ out[x] = null; });
+    var res = {}; bells.forEach(function(m){ if(out[m] !== null && out[m] !== undefined) res[m] = out[m]; });
+    var moves = bells.filter(function(m){ return res[m] !== assign[m]; }).map(function(m){ return {bell:m, from:assign[m], to:res[m] === undefined ? null : res[m]}; });
+    return {assign:res, moves:moves, left:left, noRoom:noRoom.filter(function(m){ return res[m] !== undefined && res[m] !== assign[m - 12]; })};   // left = 7s left out this week; noRoom = bells octave mode could not send down
   }
-  return {LETTERS:LETTERS, isNat:isNat, octave:octave, name:name, label:label, both:both, letter:letter, parse:parse, unit:unit, range:range, naturals:naturals,
-          sorted:sorted, standardCount:standardCount, plan:plan, fromGroups:fromGroups, bellsOf:bellsOf, loads:loads, cover:cover, cutCost:cutCost,
-          weight:weight, work:work, usual:usual, balanced:balanced, home:home, weigher:weigher, LIMIT:LIMIT};
+  return {LETTERS:LETTERS, NEUTRAL:NEUTRAL, TOP:TOP, isNat:isNat, octave:octave, name:name, label:label, both:both, letter:letter, parse:parse, unit:unit,
+          range:range, naturals:naturals, sorted:sorted, standardCount:standardCount, standardInfo:standardInfo, unitFn:unitFn, plan:plan,
+          fromGroups:fromGroups, bellsOf:bellsOf, loads:loads, cover:cover, cutCost:cutCost, weight:weight, work:work, usual:usual,
+          balanced:balanced, home:home, weigher:weigher, LIMIT:LIMIT, letterNat:letterNat, autoSpell:autoSpell, spellOf:spellOf, doubles:doubles,
+          anchorOf:anchorOf, anchorCore:anchorCore, keySpell:keySpell, guessKey:guessKey, keyName:keyName, validKey:validKey};
 })();
 /*CORE-END*/
 </script>
@@ -622,14 +833,16 @@ function trackOnce(name){ if(ONCE[name]) return; ONCE[name] = 1; track(name); }
 
 /* ---------- state ----------
    S.set = the choir's bell set; S.ringers in table order (bass first), lock = keep usual bells;
-   piece.mode = 'usual' (usual positions) or 'even' (re-split this piece, locked ringers stay); piece.over = bells moved by hand. */
+   piece.mode = 'usual' (usual positions) or 'even' (re-split this piece, locked ringers stay); piece.over = bells moved by hand;
+   piece.key = [k, minor] (k = -5..5, flats negative) or null = guess; piece.spell = {pitch class: '#' or 'b'} switched by hand.
+   12-03: a sharp/flat's ringer depends on how the piece spells it (HB.autoSpell). */
 function lsGet(k, d){ try{ var t = localStorage.getItem(k); return t ? JSON.parse(t) : d; }catch(e){ return d; } }
 function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 var seq = 1;
 function uid(p){ return p + Date.now().toString(36) + (seq++).toString(36); }
 function example(){
   var ringers = []; for(var i = 0; i < 9; i++) ringers.push({id:'r'+(i+1), name:'', lock:false});
-  return {v:2, set:{lo:60, hi:96}, ringers:ringers, pieces:[{id:'p1', title:'', bells:HB.sorted(HB.naturals(60, 96).concat([70, 82, 94])), mode:'usual', over:{}}],
+  return {v:2, set:{lo:60, hi:96}, ringers:ringers, pieces:[{id:'p1', title:'', bells:HB.sorted(HB.naturals(60, 96).concat([70, 82, 94])), mode:'usual', over:{}, spell:{}, key:null}],
           cur:'p1', out:{}, how:'near', example:true};
 }
 function valid(st){
@@ -641,12 +854,15 @@ function valid(st){
   st.ringers = st.ringers.filter(function(r){ return r && typeof r.id === 'string' && /^[A-Za-z0-9]{1,24}$/.test(r.id); }).slice(0, 30);
   st.ringers.forEach(function(r){ r.name = String(r.name || '').slice(0, 40); r.lock = !!r.lock; });
   st.pieces = st.pieces.filter(function(p){ return p && typeof p.id === 'string' && /^[A-Za-z0-9]{1,24}$/.test(p.id) && Array.isArray(p.bells); });
-  st.pieces.forEach(function(p){ p.bells = HB.sorted(p.bells.map(Number).filter(function(m){ return m === Math.floor(m) && m >= LO && m <= HI; })); p.over = (p.over && typeof p.over === 'object') ? p.over : {}; p.mode = p.mode === 'even' ? 'even' : 'usual'; p.title = String(p.title || '').slice(0, 80); });
+  st.pieces.forEach(function(p){ p.bells = HB.sorted(p.bells.map(Number).filter(function(m){ return m === Math.floor(m) && m >= LO && m <= HI; })); p.over = (p.over && typeof p.over === 'object') ? p.over : {}; p.mode = p.mode === 'even' ? 'even' : 'usual'; p.title = String(p.title || '').slice(0, 80);
+    if(!p.spell) Object.keys(p.over).forEach(function(m){ if(!HB.isNat(+m)) delete p.over[m]; });   // saved before 12-04: a black key moved by hand was placed under the old "natural below" rule (r3 code #6)
+    p.spell = cleanSpell(p.spell); p.key = HB.validKey(p.key) ? p.key : null; });
   if(typeof st.out !== 'object' || !st.out) st.out = {};
   if(!st.pieces.some(function(p){ return p.id === st.cur; })) st.cur = st.pieces.length ? st.pieces[0].id : '';
   if(st.how !== 'octave') st.how = 'near';
   return st.ringers.length > 0 && st.pieces.length > 0;
 }
+function cleanSpell(o){ var r = {}; if(o && typeof o === 'object') [1,3,6,8,10].forEach(function(k){ if(o[k] === '#' || o[k] === 'b') r[k] = o[k]; }); return r; }
 var S = lsGet(KEY, null); if(!valid(S)) S = example();
 var MINE = null;          // while looking at a shared chart, the visitor's own state waits here
 var PRO = lsGet(PROKEY, {});
@@ -660,17 +876,45 @@ function rName(id){ var i = rIndex(id); if(i < 0) return 'nobody'; return S.ring
 function rColor(id){ var i = rIndex(id); return i < 0 ? '#888' : COLORS[i % COLORS.length]; }
 function outIds(){ return ids().filter(function(id){ return S.out[id]; }); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-function L(m){ return HB.label(m); }
+function spOf(p){ return HB.autoSpell(p.bells, p.spell, p.key); }
+function keyOf(p){ return HB.validKey(p.key) ? p.key : HB.guessKey(p.bells); }
+function pcName(pc, sp){ return HB.label(60 + pc, sp).replace(/\d+$/, ''); }
+/* After anything that can change how a piece spells its sharps/flats: hand moves of a bell whose spelling changed are dropped (they were
+   made for the other ringer), switches for notes no longer in the piece are forgotten, and the director is told (r3 code #12). */
+function respell(p, before){
+  var after = spOf(p), used = {}, changed = [];
+  p.bells.forEach(function(m){ if(!HB.isNat(m)) used[m % 12] = 1; });
+  Object.keys(p.spell || {}).forEach(function(k){ if(!used[k]) delete p.spell[k]; });
+  [1, 3, 6, 8, 10].forEach(function(k){ if(used[k] && before[k] !== after[k]){ changed.push(pcName(k, after)); Object.keys(p.over).forEach(function(m){ if(+m % 12 === k) delete p.over[m]; }); } });
+  return changed;
+}
+function L(m, p){ return HB.label(m, spOf(p && p.bells ? p : piece())); }   // p may be an array index when used as a map callback: then the current piece
 function pTitle(p){ return (p.title || '').trim() || (S.example && p.id === 'p1' ? 'Example piece in F' : 'Untitled piece'); }
 function started(){ S.example = false; trackOnce('tool-start'); }
-function wOf(p){ return HB.weigher(S.set.lo, S.set.hi, p.bells); }
+function wOf(p){ return HB.weigher(S.set.lo, S.set.hi, p.bells, spOf(p)); }
 function homeChart(){ return HB.home(S.set.lo, S.set.hi, ids()); }
-function span(bells){ var n = bells.filter(HB.isNat); if(!n.length) n = bells; if(!n.length) return ''; return n.length === 1 ? L(n[0]) : L(n[0]) + '–' + L(n[n.length-1]); }
+/* octave(): a bell this ringer holds as an octave pair with a lower bell (the 7s; B6/C7 given out by octave), not as part of a run. */
+function octaveHeld(m, mine){ var lo = mine.indexOf(m - 12) >= 0 ? m - 12 : mine.indexOf(m - 24) >= 0 ? m - 24 : null; if(lo === null) return null;
+  for(var x = lo + 1; x < m; x++) if(HB.isNat(x) && mine.indexOf(x) < 0) return lo; return null; }
+function span(bells){
+  var n = bells.filter(HB.isNat); if(!n.length) n = bells; if(!n.length) return '';
+  var main = n.filter(function(m){ return octaveHeld(m, n) === null; }), extra = n.filter(function(m){ return octaveHeld(m, n) !== null; });
+  if(!main.length){ main = n; extra = []; }
+  return (main.length === 1 ? L(main[0]) : L(main[0]) + '–' + L(main[main.length-1])) + (extra.length ? ' +' + extra.map(function(m){ return L(m); }).join(' ') : '');   // "E6–F6 +E7 F7" (r3 director #8)
+}
+function fourInHand(mine, p){   // "E6+E7, F6+F7": the octave pairs a ringer holds in one hand
+  var g = {}; mine.forEach(function(m){ var lo = octaveHeld(m, mine); if(lo === null) return; while(octaveHeld(lo, mine) !== null) lo = octaveHeld(lo, mine); (g[lo] = g[lo] || [lo]).push(m); });
+  return Object.keys(g).map(function(k){ return g[k].map(function(m){ return L(m, p); }).join('+'); }).join(', ');
+}
 function posLabel(id){ var h = homeChart(), mine = HB.bellsOf(h, id); return 'Pos. ' + (rIndex(id) + 1) + (mine.length ? ' · ' + span(mine) : ''); }
-/* This piece's chart: usual or evened-out positions, then the bells moved by hand. */
-function assignOf(p){
+/* This piece's chart: usual or evened-out positions (baseOf), then the bells moved by hand. */
+function baseOf(p){
   var h = homeChart(), locked = {}; S.ringers.forEach(function(r){ if(r.lock) locked[r.id] = 1; });
-  var a = p.mode === 'even' ? HB.balanced(p.bells, ids(), h, locked, wOf(p)) : HB.usual(p.bells, h);
+  var sp = spOf(p);
+  return p.mode === 'even' ? HB.balanced(p.bells, ids(), h, locked, wOf(p), sp) : HB.usual(p.bells, h, sp);
+}
+function assignOf(p){
+  var a = baseOf(p);
   Object.keys(p.over || {}).forEach(function(m){ if(a[m] !== undefined && ringer(p.over[m])) a[m] = p.over[m]; });
   return a;
 }
@@ -678,7 +922,8 @@ function assignOf(p){
 function view(p){
   var a = assignOf(p), out = outIds();
   if(!out.length) return {assign:a, moves:[]};
-  return HB.cover(a, ids(), out, S.how, wOf(p));
+  var sp = spOf(p);
+  return HB.cover(a, ids(), out, S.how, wOf(p), sp, HB.unitFn(S.set.lo, S.set.hi, sp));
 }
 
 /* ---------- step 1: choir ---------- */
@@ -686,12 +931,12 @@ function renderChoir(){
   var opts = ''; for(var m = LO; m <= HI; m++) if(HB.isNat(m)) opts += '<option value="' + m + '">' + L(m) + '</option>';
   $('setLo').innerHTML = opts; $('setHi').innerHTML = opts; $('setLo').value = S.set.lo; $('setHi').value = S.set.hi;
   Array.prototype.forEach.call(document.querySelectorAll('[data-set]'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-set') === S.set.lo + ',' + S.set.hi ? 'true' : 'false'); });
-  var n = S.ringers.length, std = HB.standardCount(HB.naturals(S.set.lo, S.set.hi)), t = '';
+  var n = S.ringers.length, si = HB.standardInfo(S.set.lo, S.set.hi), std = si.total, t = '';
   $('rCount').textContent = n;
-  if(S.set.lo >= 60 && S.set.hi <= 96){
-    var oct = (S.set.lo === 67 && S.set.hi === 91) ? '2 octaves' : (S.set.lo === 60 && S.set.hi === 96) ? '3 octaves' : 'this set';
-    t = 'Standard for ' + oct + ': <b>' + std + '</b> ringers. ' + (n === std ? 'You have the standard number.' : n < std ? 'You have ' + (std - n) + ' fewer, so some ringers take extra bells.' : 'You have ' + (n - std) + ' more, so some pairs are split.');
-  } else t = 'There is no single standard for 4 or more octaves. Bob Ivey\'s Eight-Ten system uses 10 ringers.';
+  var sets = {'67,91':'2 octaves', '60,96':'3 octaves', '55,103':'4 octaves', '48,108':'5 octaves'}, oct = sets[S.set.lo + ',' + S.set.hi] || 'this set';
+  t = 'Standard for ' + oct + ': <b>' + std + '</b> ringers' + (si.bass && si.upper ? ' (' + si.upper + ' from C4 up, ' + si.bass + ' in the bass)' : '') + '. '
+    + (si.treble && !si.trebleOwn ? 'Bells above C7 add no ringers: the 6s ringers take them four-in-hand. ' : '')
+    + (n === std ? 'You have the standard number.' : n < std ? 'You have ' + (std - n) + ' fewer, so some ringers take extra bells.' : 'You have ' + (n - std) + ' more, so ' + (si.bass ? 'the bass positions are' : S.set.lo <= 60 ? 'C4 D4 and E4 F4 are' : 'the busiest pairs are') + ' split first.');
   $('stdNote').innerHTML = t;
   var h = homeChart();
   $('ringers').innerHTML = S.ringers.map(function(r, i){
@@ -723,10 +968,23 @@ function renderPicker(){
   var nat = p.bells.filter(HB.isNat).length, acc = p.bells.length - nat;
   var outside = p.bells.filter(function(m){ return m < S.set.lo || m > S.set.hi; });
   $('bellStat').textContent = p.bells.length ? (p.bells.length + ' bells: ' + nat + ' naturals, ' + acc + ' sharps/flats, ' + L(p.bells[0]) + ' to ' + L(p.bells[p.bells.length-1]) + '.' + (outside.length ? ' ' + outside.map(L).join(' ') + ' ' + (outside.length > 1 ? 'are' : 'is') + ' outside your set.' : '')) : 'No bells yet. Click "All naturals in my set", or click bells.';
+  var sp = spOf(p), used = {}; p.bells.forEach(function(m){ if(!HB.isNat(m)) used[m % 12] = 1; });
+  var pcs = [10, 3, 8, 1, 6].filter(function(k){ return used[k]; });
+  $('spellRow').hidden = $('spellNote').hidden = !pcs.length;
+  var ks = '<option value="">' + (p.bells.some(function(m){ return !HB.isNat(m); }) ? 'Guess: ' + HB.keyName(HB.guessKey(p.bells)) : 'Not set') + '</option>', kv = HB.validKey(p.key) ? p.key.join(',') : '';
+  [0, 1].forEach(function(mi){ ks += '<optgroup label="' + (mi ? 'Minor' : 'Major') + '">'; [0,1,2,3,4,5,-1,-2,-3,-4,-5].forEach(function(k){ ks += '<option value="' + k + ',' + mi + '">' + HB.keyName([k, mi]) + (k ? ' (' + Math.abs(k) + (k < 0 ? '♭' : '♯') + ')' : '') + '</option>'; }); ks += '</optgroup>'; });
+  if($('keySel').innerHTML !== ks) $('keySel').innerHTML = ks;
+  $('keySel').value = kv;
+  $('keyHint').hidden = !(pcs.length && !HB.validKey(p.key));   // r4 director N2: a guessed key is marked until the director sets one
+  Array.prototype.forEach.call(document.querySelectorAll('[data-key]'), function(b){ b.textContent = pcName(+b.getAttribute('data-key') % 12, sp); });
+  $('spellRow').innerHTML = pcs.length ? '<span>Written in the music as:</span>' + pcs.map(function(k){
+    var cur = HB.label(60 + k, sp).replace(/\d+$/, ''), alt = HB.label(60 + k, (function(){ var o = {}; o[k] = sp[k] === 'b' ? '#' : 'b'; return o; })()).replace(/\d+$/, '');
+    return '<button class="btn ghost small" data-spell="' + k + '" aria-label="' + cur + '. Switch to ' + alt + '" title="Switch to ' + alt + '">' + cur + ' <small>⇄ ' + alt + '</small></button>';
+  }).join('') : '';
   if(document.activeElement !== $('title')) $('title').value = p.title || '';
   Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-mode') === p.mode ? 'true' : 'false'); });
   var locks = S.ringers.filter(function(r){ return r.lock; }).length;
-  $('modeNote').textContent = p.mode === 'even' ? 'This piece is shared out evenly among everyone' + (locks ? ' except the ' + locks + ' locked ringer' + (locks > 1 ? 's' : '') + ', who keep their usual bells' : '') + '. Other pieces keep usual positions.'
+  $('modeNote').textContent = p.mode === 'even' ? 'This piece is shared out evenly among everyone' + (locks ? ' except the ' + locks + ' locked ringer' + (locks > 1 ? 's, who keep their usual bells and take no others' : ', who keeps their usual bells and takes no others') : '') + '. Other pieces keep usual positions.'
     : 'Everyone rings their usual bells. If this piece leaves some ringers idle, try "Even out for this piece".';
 }
 function scrollPickerTo(m){
@@ -771,17 +1029,23 @@ function renderChart(){
     html += '<button class="' + cls + '" data-cbell="' + m + '" style="left:' + (cx - s/2) + 'px;top:' + (cy - s/2) + 'px;width:' + s + 'px;height:' + s + 'px;--c:' + rColor(o) + '" aria-label="' + L(m) + ', rung by ' + esc(rName(o)) + '"><span class="ring"></span>' + L(m).replace(/\d+$/, '<small style="font-size:9px">$&</small>') + '</button>';
   });
   var g = $('grid'); g.style.width = width + 'px'; g.style.height = (usualRuns.length ? ZY + 76 : ZY + 38) + 'px'; g.innerHTML = html;
-  $('legend').textContent = bells.length ? 'Bass on the left, treble on the right, as the ringers see the table. Sharps and flats sit behind their natural.' + (v.moves.length ? ' Red dot = covering for someone this week.' : '') : 'Add some bells in step 2.';
+  var dbls = bells.filter(function(m){ var x = HB.anchorOf(m, S.set.lo, S.set.hi, spOf(p)); return HB.doubles(m, S.set.lo, S.set.hi, spOf(p)) && a[x] !== undefined; });
+  var hasTreble = dbls.length && dbls.every(function(m){ var x = HB.anchorOf(m, S.set.lo, S.set.hi, spOf(p)), n = HB.letterNat(m, spOf(p)); return a[x] === a[m] || (n !== m && a[n] === a[m]); });   // only when it is true for all of them (r4 code #11)
+  $('legend').textContent = bells.length ? 'Bass on the left, treble on the right, as the ringers see the table. Sharps and flats sit between their two naturals and go with their letter as written.' + (hasTreble ? ' Bells above C7 are rung four-in-hand by the ringer of the same note an octave down.' : '') + (v.moves.length ? ' Red dot = covering for someone this week.' : '') : 'Add some bells in step 2.';
   var hc = homeChart();
   $('who').innerHTML = S.ringers.map(function(r, i){
-    var mine = HB.bellsOf(a, r.id), n = mine.length, w = '', wk = HB.work(mine, wOf(p));
+    var mine = HB.bellsOf(a, r.id), n = mine.length, w = '', wk = HB.work(mine, wOf(p)), nat = mine.filter(HB.isNat), run = nat.filter(function(m){ return octaveHeld(m, nat) === null; }), fih = fourInHand(mine);
     var head = '<span class="pos">' + esc(posLabel(r.id)) + (r.lock ? ' · 🔒' : '') + '</span><b>' + esc(rName(r.id)) + '</b>';
     if(out[r.id]) return '<div style="--c:' + rColor(r.id) + '">' + head.replace('<b>', '<b class="out">') + 'Out this week</div>';
     if(n === 0) w = 'No bells in this piece.';
-    else if(wk > HB.LIMIT + 0.01) w = 'Busier than two usual positions. Consider moving a bell, or check the music.';
-    return '<div style="--c:' + rColor(r.id) + '">' + head + '<span class="bells">' + (mine.map(L).join(' ') || '–') + '</span>' + (w ? '<div class="warn">' + esc(w) + '</div>' : '') + '</div>';
+    var sevens = mine.filter(function(m){ return HB.doubles(m, S.set.lo, S.set.hi, spOf(p)); });
+    if(n === 0){}
+    else if(run.length >= 4 && run[0] >= 91 && sevens.length) w = run.length + ' naturals from ' + L(run[0]) + ' up plus the octave above: hard to ring cleanly (McChesney). Leave out ' + sevens.map(function(m){ return L(m); }).join(' ') + ' this week, or move some bells.';   // r4 director N4
+    else if(wk > HB.LIMIT + 0.01) w = sevens.length ? 'Busy. ' + sevens.map(function(m){ return L(m); }).join(' ') + ' only double the 6s: leave some out if this is too much.' : 'Busier than two usual positions. Consider moving a bell, or check the music.';   // r4 director N11
+    else if(run.length >= 5 || (run.length >= 4 && run[run.length-1] < 60)) w = run.length + ' naturals in a row (' + L(run[0]) + '–' + L(run[run.length-1]) + '). That is a lot of moving; check the fast passages.';   // r3 director #7
+    return '<div style="--c:' + rColor(r.id) + '">' + head + '<span class="bells">' + (mine.map(L).join(' ') || '–') + '</span>' + (fih ? '<small>Four-in-hand: ' + esc(fih) + '</small>' : '') + (w ? '<div class="warn">' + esc(w) + '</div>' : '') + '</div>';
   }).join('');
-  var std = HB.standardCount(bells), n = S.ringers.length, ex = '';
+  var ex = '';
   if(bells.length && p.mode === 'usual'){
     var idle = S.ringers.filter(function(r){ return !out[r.id] && !HB.bellsOf(a, r.id).length; }).length;
     if(idle) ex = idle + ' ringer' + (idle > 1 ? 's have' : ' has') + ' no bells in this piece. To give everyone something, choose "Even out for this piece" in step 2.';
@@ -796,8 +1060,8 @@ function renderChart(){
 }
 
 /* ---------- step 4: absences ---------- */
-var HOW_NOTE = {near:'The ringers next to each missing person take their bells: lower half to the one below, upper half to the one above.',
-  octave:'Missing bells from C6 up go to someone who already rings the same note an octave lower, if they have room (B6 to the B5 ringer). Best when those ringers can ring four-in-hand. Lower bells go to the neighbors.'};
+var HOW_NOTE = {near:'The ringers next to each missing person take their bells: lower half to the one below, upper half to the one above. A 7 goes with its 6.',
+  octave:'Missing bells from C6 up go to the ringer who already rings the same note one octave lower, if they have room (B6 to the B5 ringer). Best when those ringers can ring four-in-hand. Their 7s and the lower bells go to the neighbors.'};
 function renderOut(){
   var p = piece();
   $('outChips').innerHTML = S.ringers.map(function(r){ return '<button class="chip" data-out="' + r.id + '" aria-pressed="' + (S.out[r.id] ? 'true' : 'false') + '">' + esc(rName(r.id)) + '</button>'; }).join('');
@@ -806,16 +1070,26 @@ function renderOut(){
   Array.prototype.forEach.call(document.querySelectorAll('[data-how]'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-how') === S.how ? 'true' : 'false'); });
   $('howNote').textContent = HOW_NOTE[S.how];
   var v = view(p);
-  $('moves').innerHTML = movesText(v.moves).map(function(t){ return '<li>' + t + '</li>'; }).join('') || '<li>Their bells aren\'t in this piece. Nothing to change.</li>';
+  $('moves').innerHTML = (S.how === 'octave' && v.noRoom && v.noRoom.length ? '<li>No room an octave lower for ' + v.noRoom.map(function(m){ return '<b>' + L(m) + '</b>'; }).join(' ') + ', so the neighbors take ' + (v.noRoom.length > 1 ? 'them' : 'it') + '.</li>' : '') + movesText(v, p).map(function(t){ return '<li>' + t + '</li>'; }).join('') || '<li>Their bells aren\'t in this piece. Nothing to change.</li>';
 }
-function movesText(moves){
-  var by = {}, order = [];
-  moves.forEach(function(mv){ var k = mv.to || '_none'; if(!by[k]){ by[k] = []; order.push(k); } by[k].push(mv); });
+/* The change slip. Someone who only gains bells "also takes" them; someone who also hands bells on "now rings ... (was ...)" (r3 director #3). */
+function movesText(v, p){
+  var moves = v.moves, base = assignOf(p), by = {}, order = [], gave = {};
+  moves.forEach(function(mv){ var k = mv.to || '_none'; if(!by[k]){ by[k] = []; order.push(k); } by[k].push(mv); if(!S.out[mv.from]) gave[mv.from] = 1; });
+  Object.keys(gave).forEach(function(k){ if(!by[k]){ by[k] = []; order.push(k); } });
   order.sort(function(a, b){ return rIndex(a) - rIndex(b); });
+  function list(ms){ return ms.map(function(m){ return '<b>' + L(m, p) + '</b>'; }).join(' '); }
   return order.map(function(k){
-    var list = by[k].map(function(mv){ return '<b>' + L(mv.bell) + '</b>'; }).join(' ');
-    if(k === '_none') return 'Nobody is free for ' + list + '. Leave it out or bring a sub.';
-    return esc(rName(k)) + ' also takes ' + list + ' (from ' + esc(uniq(by[k].map(function(mv){ return rName(mv.from); })).join(', ')) + ')';
+    if(k === '_none'){
+      var nb = by[k].map(function(mv){ return mv.bell; }), lf = nb.filter(function(m){ return (v.left || []).indexOf(m) >= 0; }), rest = nb.filter(function(m){ return lf.indexOf(m) < 0; });
+      return (lf.length ? 'Leave out ' + list(lf) + ' this week: they only double the octave below, and the neighbors are full. Or bring a sub.' : '')
+        + (rest.length ? (lf.length ? ' ' : '') + 'Nobody is free for ' + list(rest) + '. Leave it out or bring a sub.' : '');
+    }
+    if(gave[k]){
+      var now = HB.bellsOf(v.assign, k), was = HB.bellsOf(base, k);
+      return esc(rName(k)) + ' now rings ' + (list(now) || 'nothing') + ' (was ' + (list(was) || 'nothing') + ')';
+    }
+    return esc(rName(k)) + ' also takes ' + list(by[k].map(function(mv){ return mv.bell; })) + ' (from ' + esc(uniq(by[k].map(function(mv){ return rName(mv.from); })).join(', ')) + ')';
   });
 }
 function uniq(a){ var s = {}, r = []; a.forEach(function(x){ if(!s[x]){ s[x] = 1; r.push(x); } }); return r; }
@@ -899,22 +1173,22 @@ function cardHTML(r, rows, sub){
 function printCards(){
   var p = piece(), v = view(p);
   printNow('<div class="pa-cards">' + S.ringers.filter(function(r){ return !S.out[r.id]; }).map(function(r){
-    var mine = HB.bellsOf(v.assign, r.id);
-    return cardHTML(r, '<div class="b">' + (mine.map(L).join(' ') || 'No bells in this piece') + '</div>', esc(pTitle(p)));
+    var mine = HB.bellsOf(v.assign, r.id), fih = fourInHand(mine, p);
+    return cardHTML(r, '<div class="b">' + (mine.map(L).join(' ') || 'No bells in this piece') + '</div>' + (fih ? '<div class="t">Four-in-hand: ' + esc(fih) + '</div>' : ''), esc(pTitle(p)));
   }).join('') + '</div>' + stamp(), 'print-cards');
 }
 function printSlip(){
   var all = isPro() && S.pieces.length > 1, list = all ? S.pieces : [piece()], out = outIds();
   printNow('<div class="pa-head"><h1>Changes this week</h1><span>Out: ' + esc(out.map(rName).join(', ')) + '</span></div>'
     + list.map(function(p){
-      var t = movesText(view(p).moves);
+      var t = movesText(view(p), p);
       return '<div class="pa-slip"><h2>' + esc(pTitle(p)) + '</h2><ul>' + (t.map(function(x){ return '<li>' + x + '</li>'; }).join('') || '<li>No changes</li>') + '</ul></div>';
     }).join('') + stamp(), 'print-slip');
 }
 function printSeason(){
   if(!isPro()){ proGate('A sheet per ringer for every piece'); return; }
   printNow('<div class="pa-cards">' + S.ringers.map(function(r){
-    var rows = '<table>' + S.pieces.map(function(p){ var mine = HB.bellsOf(view(p).assign, r.id); return '<tr><td>' + esc(pTitle(p)) + '</td><td class="b2">' + (S.out[r.id] ? 'out' : (mine.map(L).join(' ') || '–')) + '</td></tr>'; }).join('') + '</table>';
+    var rows = '<table>' + S.pieces.map(function(p){ var mine = HB.bellsOf(view(p).assign, r.id); return '<tr><td>' + esc(pTitle(p)) + '</td><td class="b2">' + (S.out[r.id] ? 'out' : (mine.map(function(m){ return L(m, p); }).join(' ') || '–')) + '</td></tr>'; }).join('') + '</table>';
     return cardHTML(r, rows, S.pieces.length + ' pieces');
   }).join('') + '</div>' + stamp(), 'print-season');
 }
@@ -930,7 +1204,7 @@ function b64e(s){ return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-
 function b64d(s){ s = s.replace(/-/g, '+').replace(/_/g, '/'); while(s.length % 4) s += '='; return decodeURIComponent(escape(atob(s))); }
 function shareLink(){
   var p = piece(), a = assignOf(p), id = ids();
-  var o = {t:p.title || '', n:S.ringers.map(function(r){ return r.name; }), s:[S.set.lo, S.set.hi], b:p.bells, a:p.bells.map(function(m){ return id.indexOf(a[m]); })};
+  var o = {t:p.title || '', n:S.ringers.map(function(r){ return r.name; }), s:[S.set.lo, S.set.hi], b:p.bells, a:p.bells.map(function(m){ return id.indexOf(a[m]); }), sp:p.spell || {}, k:p.key || null};
   return SITE + '?via=share#c=' + b64e(JSON.stringify(o));
 }
 function openShared(){
@@ -940,7 +1214,7 @@ function openShared(){
     if(!o || !Array.isArray(o.b) || !Array.isArray(o.n) || !Array.isArray(o.a) || !o.n.length || o.n.length > 30 || o.b.length > 100) throw 0;
     var ringers = o.n.map(function(nm, i){ return {id:'r' + (i+1), name:String(nm || '').slice(0, 40), lock:false}; });
     var lo = Array.isArray(o.s) ? +o.s[0] : 60, hi = Array.isArray(o.s) ? +o.s[1] : 96;
-    var st = {v:2, set:{lo:lo, hi:hi}, ringers:ringers, pieces:[{id:'p1', title:String(o.t || '').slice(0, 80), bells:o.b, mode:'usual', over:{}}], cur:'p1', out:{}, how:'near', example:false};
+    var st = {v:2, set:{lo:lo, hi:hi}, ringers:ringers, pieces:[{id:'p1', title:String(o.t || '').slice(0, 80), bells:o.b, mode:'usual', over:{}, spell:cleanSpell(o.sp), key:HB.validKey(o.k) ? o.k : null}], cur:'p1', out:{}, how:'near', example:false};
     if(!valid(st)) throw 0;
     var p = st.pieces[0];
     o.b.forEach(function(m, i){ var k = o.a[i]; if(ringers[k] && p.bells.indexOf(+m) >= 0) p.over[+m] = ringers[k].id; });
@@ -1004,23 +1278,33 @@ document.addEventListener('click', function(e){
   if(d.lock){ var rl = ringer(d.lock); if(rl){ started(); rl.lock = !rl.lock; track('lock'); renderAll(); } return; }
   if(d.bell){
     var m = +d.bell, i = p.bells.indexOf(m); started();
+    var sp0 = spOf(p);
     if(i >= 0){ p.bells.splice(i, 1); delete p.over[m]; } else p.bells.push(m);
-    p.bells = HB.sorted(p.bells); renderAll(); return;
+    p.bells = HB.sorted(p.bells); var ch = respell(p, sp0); renderAll();
+    if(ch.length) say('Now reading ' + ch.join(', ') + ' (key ' + (HB.validKey(p.key) ? '' : 'looks like ') + HB.keyName(keyOf(p)) + '). Set the key in step 2 if that is wrong.');
+    return;
   }
-  if(t.id === 'btnAllNat'){ started(); p.bells = HB.sorted(p.bells.filter(function(m){ return !HB.isNat(m); }).concat(HB.naturals(S.set.lo, S.set.hi))); cleanOver(); renderAll(); scrollPickerTo(S.set.lo); return; }
-  if(d.key){
-    var pc = +d.key % 12, add = HB.range(S.set.lo, S.set.hi).filter(function(x){ return x % 12 === pc; }); started();
-    var has = add.every(function(x){ return p.bells.indexOf(x) >= 0; });
-    p.bells = HB.sorted(has ? p.bells.filter(function(x){ return x % 12 !== pc; }) : p.bells.concat(add)); cleanOver(); renderAll();
-    say(has ? 'Took out every ' + L(+d.key).replace(/\d+$/, '') + '.' : 'Added every ' + L(+d.key).replace(/\d+$/, '') + ' in your set.'); return;
+  if(t.id === 'btnAllNat'){ started(); var sp4 = spOf(p); p.bells = HB.sorted(p.bells.filter(function(m){ return !HB.isNat(m); }).concat(HB.naturals(S.set.lo, S.set.hi))); respell(p, sp4); cleanOver(); renderAll(); scrollPickerTo(S.set.lo); return; }
+  if(d.key){   // adds or removes the bells only; how they are spelled stays with the key and the switches (r4 director N1)
+    var pc = +d.key % 12, add = HB.range(S.set.lo, S.set.hi).filter(function(x){ return x % 12 === pc; }), name1 = t.textContent; started();
+    var has = add.every(function(x){ return p.bells.indexOf(x) >= 0; }), sp1 = spOf(p);
+    p.bells = HB.sorted(has ? p.bells.filter(function(x){ return x % 12 !== pc; }) : p.bells.concat(add));
+    var ch1 = respell(p, sp1); cleanOver(); renderAll();
+    say((has ? 'Took out every ' + name1 + '.' : 'Added every ' + pcName(pc, spOf(p)) + ' in your set.') + (ch1.length ? ' Now reading ' + ch1.join(', ') + ' (key ' + (HB.validKey(p.key) ? '' : 'looks like ') + HB.keyName(keyOf(p)) + ').' : '')); return;
   }
-  if(t.id === 'btnClear'){ started(); p.bells = []; p.over = {}; renderAll(); return; }
+  if(t.id === 'btnClear'){ started(); p.bells = []; p.over = {}; p.spell = {}; p.key = null; renderAll(); return; }
+  if(d.spell){ started(); var sk = +d.spell, sp2 = spOf(p); p.spell = p.spell || {}; p.spell[sk] = sp2[sk] === 'b' ? '#' : 'b';
+    respell(p, sp2); renderAll(); say('Now written as ' + pcName(sk, spOf(p)) + '.'); return; }
   if(d.mode){ started(); p.mode = d.mode; track('mode-' + d.mode); renderAll(); return; }
   if(d.cbell){
     if(outIds().length){ say('This shows the week with someone out. Click "Everyone\'s back" to edit the usual chart.'); return; }
     openMenu(+d.cbell, t); return;
   }
-  if(d.give){ started(); var bm = +d.bellm; p.over[bm] = d.give; closeMenu(); track('bell-moved'); renderAll(); var nb = $('grid').querySelector('[data-cbell="' + bm + '"]'); if(nb) nb.focus(); return; }
+  if(d.give){ started(); var bm = +d.bellm, cur0 = assignOf(p), base0 = baseOf(p), sp3 = spOf(p), lo3 = S.set.lo, hi3 = S.set.hi;
+    // the 7 (and 8) held four-in-hand with this bell go along with it (r3 code #5)
+    p.bells.forEach(function(f){ var x = f; while(HB.doubles(x, lo3, hi3, sp3)){ x = HB.anchorOf(x, lo3, hi3, sp3); if(x === bm && cur0[f] === cur0[bm]){ if(base0[f] === d.give) delete p.over[f]; else p.over[f] = d.give; break; } } });
+    if(base0[bm] === d.give) delete p.over[bm]; else p.over[bm] = d.give;   // choosing the suggested ringer is not a hand move
+    closeMenu(); track('bell-moved'); renderAll(); var nb = $('grid').querySelector('[data-cbell="' + bm + '"]'); if(nb) nb.focus(); return; }
   if(d.out){ started(); if(S.out[d.out]) delete S.out[d.out]; else { S.out[d.out] = 1; trackOnce('absent-used'); } renderAll(); return; }
   if(d.how){ S.how = d.how; track('cover-' + d.how); renderAll(); return; }
   if(t.id === 'btnAllBack'){ S.out = {}; renderAll(); return; }
@@ -1034,7 +1318,7 @@ document.addEventListener('click', function(e){
   if(d.piece){ S.cur = d.piece; renderAll(); return; }
   if(d.newpiece){
     if(!isPro() && S.pieces.length >= FREE_PIECES){ proGate('Keeping more than one piece'); return; }
-    var np = {id:uid('p'), title:'', bells:HB.naturals(S.set.lo, S.set.hi), mode:'usual', over:{}};
+    var np = {id:uid('p'), title:'', bells:HB.naturals(S.set.lo, S.set.hi), mode:'usual', over:{}, spell:{}, key:null};
     S.pieces.push(np); S.cur = np.id; renderAll(); $('title').focus(); say('New piece: all naturals in your set to start. Change them.'); return;
   }
   if(d.delpiece){ if(S.pieces.length < 2 || !confirm('Delete "' + pTitle(p) + '"?')) return; S.pieces = S.pieces.filter(function(q){ return q.id !== p.id; }); S.cur = S.pieces[0].id; renderAll(); return; }
@@ -1051,7 +1335,7 @@ document.addEventListener('click', function(e){
     f.click(); return;
   }
   if(t.id === 'btnKeepShared'){ if(!confirm('Replace your own choir and pieces on this device with this chart? Cancel, then use "Back to mine" and "Save a backup" if you want to keep a copy of yours.')) return; MINE = null;
-    (function(){ var p0 = S.pieces[0], u = HB.usual(p0.bells, homeChart()); Object.keys(p0.over).forEach(function(m){ if(u[m] === p0.over[m]) delete p0.over[m]; }); })(); $('shareBar').hidden = true; history.replaceState(null, '', location.pathname + location.search); save(); say('This chart is yours now.'); return; }
+    (function(){ var p0 = S.pieces[0], u = HB.usual(p0.bells, homeChart(), spOf(p0)); Object.keys(p0.over).forEach(function(m){ if(u[m] === p0.over[m]) delete p0.over[m]; }); })(); $('shareBar').hidden = true; history.replaceState(null, '', location.pathname + location.search); save(); say('This chart is yours now.'); return; }
   if(t.id === 'btnBackMine'){ S = MINE; MINE = null; $('shareBar').hidden = true; history.replaceState(null, '', location.pathname + location.search); renderAll(); return; }
 });
 function setSet(lo, hi, wasEx){
@@ -1062,6 +1346,10 @@ function setSet(lo, hi, wasEx){
 }
 document.addEventListener('change', function(e){
   if(e.target.id === 'setLo' || e.target.id === 'setHi'){ var wasEx = S.example; started(); setSet(+$('setLo').value, +$('setHi').value, wasEx); }
+  if(e.target.id === 'keySel'){ started(); var p = piece(), sp5 = spOf(p), v = e.target.value;
+    p.key = v ? v.split(',').map(Number) : null;
+    var ks5 = HB.autoSpell(p.bells, null, p.key); Object.keys(p.spell || {}).forEach(function(k){ if(p.spell[k] === ks5[k]) delete p.spell[k]; });   // switches the key now gives anyway are dropped; others stay (r4 code #10)
+    var ch = respell(p, sp5); renderAll(); say((p.key ? 'Key: ' + HB.keyName(p.key) + '.' : 'Key: guessed.') + (ch.length ? ' Now reading ' + ch.join(', ') + '.' : '') + (Object.keys(p.spell).length ? ' Your own switches stay: ' + Object.keys(p.spell).map(function(k){ return pcName(+k, spOf(p)); }).join(', ') + '.' : '')); }
 });
 document.addEventListener('keydown', function(e){
   if(!menuEl) return;
