@@ -312,7 +312,7 @@ footer{margin:40px 0 30px;color:var(--ink2);font-size:15px}
       <h3>With the standard number of ringers, you get the standard positions</h3>
       <p>Naturals go in pairs: C4 D4, E4 F4, G4 A4, B4 C5 and so on up to B6 C7. Three octaves make eleven positions, as in the Handbell Musicians of America beginner curriculum.</p>
       <h3>A sharp or flat goes with its letter, so it depends on how the music writes it</h3>
-      <p>The same bell can be two notes. Written as G♯5, it belongs to the F5 G5 ringer (G♯ is a G). Written as A♭5, it belongs to the A5 B5 ringer (A♭ is an A). In the same way D♯ goes to the D ringer and E♭ to the E ringer. So set each piece's key in step 2: the key signature's notes are spelled its way, and so are the usual extra notes (G♭ in A♭ major, G♯ and F♯ in A minor). Until you set it, the tool guesses the key from the sharps and flats you picked and shows its guess. Any single note can be switched under the bell picker.</p>
+      <p>The same bell can be two notes. Written as G♯5, it belongs to the F5 G5 ringer (G♯ is a G). Written as A♭5, it belongs to the A5 B5 ringer (A♭ is an A). In the same way D♯ goes to the D ringer and E♭ to the E ringer. So set each piece's key in step 2: the key signature's notes are spelled its way, and so are the usual extra notes (G♭ in A♭ major, G♯ and F♯ in A minor). Until you set it, the tool guesses the key from the sharps and flats you picked and shows its guess. Any sharp or flat can be switched for the whole piece under the bell picker.</p>
       <h3>Four and five octaves: extra ringers only in the bass</h3>
       <p>Bells above C7 don't get ringers of their own. The 6s ringers take them four-in-hand, one octave pair in each hand: the E6 F6 ringer also rings E7 and F7, the C6 D6 ringer D7 (and C♯7 with C♯6), the B6 C7 ringer B7 and C8. So eleven ringers cover C4 up to C8. Only the bass adds ringers: one for G3 A3 B3 in a four-octave set (twelve ringers), three for C3 to B3 in a five-octave set (fourteen). These are the counts in the Allured system that most American choirs use. Allured interleaves the five-octave bass (C3 E3 / D3 F3 / G3 A3 B3); this tool keeps each bass ringer's bells next to each other (C3 D3 / E3 F3 / G3 A3 B3), so move bells by hand if you interleave.</p>
       <h3>More or fewer ringers than standard</h3>
@@ -1039,12 +1039,13 @@ function renderChart(){
     var head = '<span class="pos">' + esc(posLabel(r.id)) + (r.lock ? ' · 🔒' : '') + '</span><b>' + esc(rName(r.id)) + '</b>';
     if(out[r.id]) return '<div style="--c:' + rColor(r.id) + '">' + head.replace('<b>', '<b class="out">') + 'Out this week</div>';
     if(n === 0) w = 'No bells in this piece.';
-    var sevens = mine.filter(function(m){ return HB.doubles(m, S.set.lo, S.set.hi, spOf(p)); });
+    var sevens = mine.filter(function(m){ return HB.doubles(m, S.set.lo, S.set.hi, spOf(p)); }), held = mine.filter(function(m){ return octaveHeld(m, mine) !== null; }), fihNote = '';
     if(n === 0){}
-    else if(run.length >= 4 && run[0] >= 91 && sevens.length) w = run.length + ' naturals from ' + L(run[0]) + ' up plus the octave above: hard to ring cleanly (McChesney). Leave out ' + sevens.map(function(m){ return L(m); }).join(' ') + ' this week, or move some bells.';   // r4 director N4
+    else if(run.length >= 4 && run[0] >= 84 && sevens.length) w = run.length + ' naturals from ' + L(run[0]) + ' up plus the octave above: hard to ring cleanly (McChesney). Leave out ' + sevens.map(function(m){ return L(m); }).join(' ') + ' this week, or move some bells.';   // r4 director N4
+    else if(wk > HB.LIMIT + 0.01 && !sevens.length && held.length && HB.work(mine.filter(function(m){ return held.indexOf(m) < 0; }), wOf(p)) <= HB.LIMIT + 0.01) fihNote = ' (with fewer ringers, a place for someone who rings four-in-hand)';   // 12-04 reply r2 T1: B6/C7 given out by octave is the handout's fix, not an overload
     else if(wk > HB.LIMIT + 0.01) w = sevens.length ? 'Busy. ' + sevens.map(function(m){ return L(m); }).join(' ') + ' only double the 6s: leave some out if this is too much.' : 'Busier than two usual positions. Consider moving a bell, or check the music.';   // r4 director N11
     else if(run.length >= 5 || (run.length >= 4 && run[run.length-1] < 60)) w = run.length + ' naturals in a row (' + L(run[0]) + '–' + L(run[run.length-1]) + '). That is a lot of moving; check the fast passages.';   // r3 director #7
-    return '<div style="--c:' + rColor(r.id) + '">' + head + '<span class="bells">' + (mine.map(L).join(' ') || '–') + '</span>' + (fih ? '<small>Four-in-hand: ' + esc(fih) + '</small>' : '') + (w ? '<div class="warn">' + esc(w) + '</div>' : '') + '</div>';
+    return '<div style="--c:' + rColor(r.id) + '">' + head + '<span class="bells">' + (mine.map(L).join(' ') || '–') + '</span>' + (fih ? '<small>' + (/\+[^,]*\+/.test(fih) ? 'In one hand: ' : 'Four-in-hand: ') + esc(fih) + esc(fihNote) + '</small>' : '') + (w ? '<div class="warn">' + esc(w) + '</div>' : '') + '</div>';
   }).join('');
   var ex = '';
   if(bells.length && p.mode === 'usual'){
