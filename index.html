@@ -74,7 +74,7 @@ input[type=text]:focus,input[type=email]:focus{border-color:var(--ink)}
 .rg{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--line);border-radius:10px;padding:4px 6px}
 .rg .dot{width:14px;height:14px;border-radius:50%;flex:none}
 .rg .pos{font-weight:700;min-width:22px;text-align:right}
-.rg .usual{font-size:14px;font-weight:700;white-space:nowrap;color:var(--ink2)}
+.rg .usual{font-size:14px;font-weight:700;color:var(--ink2);text-align:right;line-height:1.15}   /* wraps before "+B6" on phones (12-04) */
 .rg button.lock[aria-pressed=true]{color:var(--ink);background:var(--bronze);border-radius:6px}
 .rg.locked{border-color:var(--bronze2)}
 .rg input{border:0;flex:1;min-width:60px;padding:6px 4px;background:transparent}
@@ -316,7 +316,7 @@ footer{margin:40px 0 30px;color:var(--ink2);font-size:15px}
       <h3>Four and five octaves: extra ringers only in the bass</h3>
       <p>Bells above C7 don't get ringers of their own. The 6s ringers take them four-in-hand, one octave pair in each hand: the E6 F6 ringer also rings E7 and F7, the C6 D6 ringer D7 (and C♯7 with C♯6), the B6 C7 ringer B7 and C8. So eleven ringers cover C4 up to C8. Only the bass adds ringers: one for G3 A3 B3 in a four-octave set (twelve ringers), three for C3 to B3 in a five-octave set (fourteen). These are the counts in the Allured system that most American choirs use. Allured interleaves the five-octave bass (C3 E3 / D3 F3 / G3 A3 B3); this tool keeps each bass ringer's bells next to each other (C3 D3 / E3 F3 / G3 A3 B3), so move bells by hand if you interleave.</p>
       <h3>More or fewer ringers than standard</h3>
-      <p>Extra ringers go to the bass first, then to C4 D4 and E4 F4, then to the busy middle. The four-in-hand 6/7 positions are not split. With fewer ringers in a set that has 7s, the top position (B6 C7) goes first, by octave: B6 and B7 to the A5 B5 ringer, C7 and C8 to the C6 D6 ringer, as in the Handbell Musicians of America handout on ringing with fewer people. After that the light ends join, as below.</p>
+      <p>Extra ringers go to the bass first, then to C4 D4 and E4 F4, then to the busy middle. The four-in-hand 6/7 positions are not split. With fewer ringers, the top position (B6 C7) goes first, by octave: B6 (and B7) to the A5 B5 ringer, C7 (and C8) to the C6 D6 ringer, as in the Handbell Musicians of America handout on ringing with fewer people. After that the light ends join, as below.</p>
       <h3>With fewer ringers, the light ends join first</h3>
       <p>The same curriculum says the bass bells have less rhythmic variety, the middle (battery) is the busy core, C6 to C7 carries the melody, and G6 to C7 rings a little less often. So in three octaves the top position goes first, then the bass bells join up, and the middle stays in standard pairs as long as it can.</p>
       <h3>Positions stay put from piece to piece</h3>
@@ -543,9 +543,10 @@ var HB = (function(){
     var core = nat.filter(function(m){ return !dbl(m); }), treb = nat.filter(dbl);
     treb.forEach(function(m){ var x = anchorCore(m, lo, hi); extra[x] = (extra[x] || 0) + wb(m); anch[x] = 1; });
     var U = units(core, u);
-    if(n < U.length && treb.length && U.length > 1){
+    if(n < U.length && U.length > 1){
       var top = U[U.length - 1];
-      if(top.every(function(m){ return core.indexOf(m - 12) >= 0 && top.indexOf(m - 12) < 0; })){
+      // 12-04 r1 reply review B1: also in a set without 7s when the top position is B6/C7 (Sharik's 3-octave 9-ringer table, D4 item 8)
+      if((treb.length || top[0] >= 95) && top.every(function(m){ return core.indexOf(m - 12) >= 0 && top.indexOf(m - 12) < 0; })){
         vac = top; U = U.slice(0, -1);
         core = core.filter(function(m){ return top.indexOf(m) < 0; });
         vac.forEach(function(m){ extra[m - 12] = (extra[m - 12] || 0) + wb(m) + (extra[m] || 0); delete extra[m]; });
@@ -943,7 +944,7 @@ function renderChoir(){
     var mine = HB.bellsOf(h, r.id);
     return '<div class="rg' + (r.lock ? ' locked' : '') + '"><span class="dot" style="background:' + rColor(r.id) + '"></span><span class="pos">' + (i+1) + '</span>'
       + '<input type="text" data-name="' + r.id + '" value="' + esc(r.name) + '" placeholder="Ringer ' + (i+1) + '" aria-label="Name of ringer ' + (i+1) + '">'
-      + '<span class="usual">' + (mine.length ? esc(span(mine)) : 'no bells') + '</span>'
+      + '<span class="usual">' + (mine.length ? esc(span(mine)).replace(/^\S+/, '<span style="white-space:nowrap">$&</span>') : 'no bells') + '</span>'
       + '<button class="lock" data-lock="' + r.id + '" aria-pressed="' + (r.lock ? 'true' : 'false') + '" aria-label="Keep ' + esc(rName(r.id)) + ' on their usual bells" title="Keep on usual bells">🔒</button>'
       + '<button data-up="' + r.id + '" aria-label="Move ' + esc(rName(r.id)) + ' one place toward the bass" title="Move toward the bass"' + (i === 0 ? ' disabled' : '') + '>↑</button>'
       + '<button data-del="' + r.id + '" aria-label="Remove ' + esc(rName(r.id)) + '" title="Remove"' + (n <= 1 ? ' disabled' : '') + '>✕</button></div>';
