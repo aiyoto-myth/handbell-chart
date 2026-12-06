@@ -832,6 +832,50 @@ function drain(){
   setTimeout(function(){ SENDING = false; drain(); }, 700);
 }
 function trackOnce(name){ if(ONCE[name]) return; ONCE[name] = 1; track(name); }
+/* ---------- unified funnel (marketing/FUNNEL_STANDARD.md, 12-06): extra u-* events next to the ones above, each once per tab;
+   every one also goes out as "<event>.mail" (this tab came in on a letter code hbl1-/hba1-/hbb or a pass-on of one) or "<event>.web".
+   A self-test (?via=selftest*) sends only "<event>.selftest*". Own data = a choir or piece that is not the example's: ringer names,
+   ringer count or bell set changed, or a piece whose bells or title differ (the example's tweaks - moving a bell, locks, modes - don't count).
+   u-size-<band>: pieces kept (the free line counts pieces); the highest band sent is kept in hbc.u.size and every band between it and a
+   new one is sent once, so u-size-X counts browsers whose data ever reached X. ---------- */
+var U_ONCE = {}, U_ST = SRC.indexOf('selftest') === 0, U_MAIL = /^(hb[la]\d+(-\d+)?(-s)?|hbb|hbbs)$/.test(SRC), U_SZ = null, U_TOUCH = false;
+var U_BANDS = [[1, '1'], [2, '2'], [3, '3-5'], [6, '6-10'], [11, '11-20'], [21, '21-50'], [51, '51+']];
+function uSend(n){ try{ if(U_ST){ QUEUE.push(n + '.' + SRC); drain(); return; } QUEUE.push(n); QUEUE.push(n + (U_MAIL ? '.mail' : '.web')); drain(); }catch(e){} }
+function uOnce(n){ if(U_ONCE[n]) return; U_ONCE[n] = 1; uSend(n); }
+function uSize(c){
+  if(U_ST) return;
+  var k = -1; U_BANDS.forEach(function(b, i){ if(c >= b[0]) k = i; });
+  if(U_SZ === null) U_SZ = -1;
+  try{ var h = parseInt(localStorage.getItem('hbc.u.size'), 10); if(h >= 0 && h < U_BANDS.length && h > U_SZ) U_SZ = h; }catch(e){}   // read every time: another tab may have sent it
+  if(k <= U_SZ) return;
+  for(var i = U_SZ + 1; i <= k; i++) uSend('u-size-' + U_BANDS[i][1]);
+  U_SZ = k; try{ localStorage.setItem('hbc.u.size', String(k)); }catch(e){}
+}
+function uToday(){ var d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+/* the day own data was first seen here (hbc.u.day); opening the page on a later day with own data still saved is u-return */
+function uDay(own, atLoad){
+  if(U_ST) return;
+  try{
+    var t = parseInt(localStorage.getItem('hbc.u.day'), 10);
+    if(!own){ if(atLoad) localStorage.removeItem('hbc.u.day'); return; }
+    if(!(t > 0)) localStorage.setItem('hbc.u.day', String(uToday()));
+    else if(atLoad && t < uToday()) uOnce('u-return');
+  }catch(e){}
+}
+var U_EX = null;
+function uExBells(){ if(!U_EX) U_EX = example(); return JSON.stringify(U_EX.pieces[0].bells); }
+function uOwnChoir(st){ return st.ringers.length !== 9 || st.set.lo !== 60 || st.set.hi !== 96 || st.ringers.some(function(r){ return (r.name || '').trim(); }); }
+function uOwnPiece(q){ return !!(q.title || '').trim() || JSON.stringify(q.bells) !== uExBells(); }
+function uOwn(st){ return !!st && !st.example && (uOwnChoir(st) || st.pieces.length > 1 || st.pieces.some(uOwnPiece)); }
+/* after every render: only the visitor's own state (not a shared chart being looked at), only once this tab changed something */
+function uCheck(){
+  if(MINE || !uOwn(S)) return;
+  var touched = !!(ONCE['tool-start'] || U_TOUCH);
+  if(touched) uOnce('u-start');
+  uSize(S.pieces.length); uDay(true, false);
+  var p = piece(); if(touched && p.bells.length && uOwnPiece(p)) uOnce('u-result');   // a chart for their own piece
+}
+function uExport(any){ if(any || uOwn(MINE || S)) uOnce('u-export'); }   // the example as it came doesn't count; the share link always does
 
 /* ---------- state ----------
    S.set = the choir's bell set; S.ringers in table order (bass first), lock = keep usual bells;
@@ -1114,7 +1158,7 @@ function renderPro(){
   }
 }
 function proGate(why){
-  track('pro-limit');
+  track('pro-limit'); uOnce('u-wall');
   say(why + ' is part of Pro (' + PRICE + ' once).');
   $('proSec').scrollIntoView({behavior:'smooth'});
 }
@@ -1162,7 +1206,7 @@ function stripHTML(v){
   }).join('') + '</div>';
 }
 function printNow(html, ev){
-  $('printArea').innerHTML = html; track(ev); trackOnce('chart-used');
+  $('printArea').innerHTML = html; track(ev); trackOnce('chart-used'); uExport(false);
   setTimeout(function(){ window.print(); }, 50);
 }
 function printChart(){
@@ -1235,7 +1279,7 @@ function copy(text, ok){
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ say(ok); }, fallback);
   else fallback();
 }
-function renderAll(){ renderChoir(); renderPieces(); renderPicker(); renderChart(); renderOut(); renderPro(); save(); }
+function renderAll(){ renderChoir(); renderPieces(); renderPicker(); renderChart(); renderOut(); renderPro(); save(); uCheck(); }
 var menuEl = null;
 var menuFrom = null;
 function closeMenu(back){ if(menuEl){ menuEl.remove(); menuEl = null; if(back && menuFrom && document.body.contains(menuFrom)) menuFrom.focus(); } }
@@ -1315,8 +1359,8 @@ document.addEventListener('click', function(e){
   if(t.id === 'btnPrintChart'){ printChart(); return; }
   if(t.id === 'btnPrintCards'){ printCards(); return; }
   if(t.id === 'btnPrintSlip'){ printSlip(); return; }
-  if(t.id === 'btnCopy'){ track('copy-text'); trackOnce('chart-used'); copy(asText(), 'Copied. Paste it into an email or text to your ringers.'); return; }
-  if(t.id === 'btnShare'){ track('share'); trackOnce('chart-used'); copy(shareLink(), 'Link copied. Whoever opens it sees this chart; their own stays safe.'); return; }
+  if(t.id === 'btnCopy'){ track('copy-text'); trackOnce('chart-used'); uExport(false); copy(asText(), 'Copied. Paste it into an email or text to your ringers.'); return; }
+  if(t.id === 'btnShare'){ track('share'); trackOnce('chart-used'); uExport(true); copy(shareLink(), 'Link copied. Whoever opens it sees this chart; their own stays safe.'); return; }
   if(t.id === 'btnUnlock'){ unlock(); return; }
   if(d.piece){ S.cur = d.piece; renderAll(); return; }
   if(d.newpiece){
@@ -1328,13 +1372,13 @@ document.addEventListener('click', function(e){
   if(d.season){ printSeason(); return; }
   if(t.id === 'btnBackup'){
     var blob = new Blob([JSON.stringify(MINE || S, null, 1)], {type:'application/json'}), a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'handbell-chart-backup.json'; document.body.appendChild(a); a.click(); a.remove(); track('backup'); return;
+    a.href = URL.createObjectURL(blob); a.download = 'handbell-chart-backup.json'; document.body.appendChild(a); a.click(); a.remove(); track('backup'); uExport(false); return;
   }
   if(t.id === 'btnRestore'){
     var f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json';
     f.onchange = function(){ var rd = new FileReader(); rd.onload = function(){ try{ var o = JSON.parse(rd.result); if(!valid(o)) throw 0;
       var own = MINE || S; if(!own.example && JSON.stringify(own) !== JSON.stringify(o) && !confirm('Replace everything in Handbell Chart on this device with this backup?\n\nYour choir (' + own.ringers.length + ' ringers) and ' + (own.pieces.length === 1 ? 'your piece' : 'all ' + own.pieces.length + ' pieces') + ' here now will be gone. To keep them, cancel and save a backup first.')) return;
-      MINE = null; $('shareBar').hidden = true; S = o; cleanOver(); renderAll(); say('Backup restored.'); }catch(e){ say('That file is not a Handbell Chart backup.'); } }; if(f.files[0]) rd.readAsText(f.files[0]); };
+      MINE = null; $('shareBar').hidden = true; S = o; cleanOver(); U_TOUCH = true; renderAll(); say('Backup restored.'); }catch(e){ say('That file is not a Handbell Chart backup.'); } }; if(f.files[0]) rd.readAsText(f.files[0]); };
     f.click(); return;
   }
   if(t.id === 'btnKeepShared'){ if(!confirm('Replace your own choir and pieces on this device with this chart? Cancel, then use "Back to mine" and "Save a backup" if you want to keep a copy of yours.')) return; MINE = null;
@@ -1364,8 +1408,8 @@ document.addEventListener('keydown', function(e){
 });
 document.addEventListener('input', function(e){
   var t = e.target;
-  if(t.id === 'title'){ started(); piece().title = t.value.slice(0, 80); renderPieces(); save(); return; }
-  if(t.dataset.name){ var r = ringer(t.dataset.name); if(r){ started(); r.name = t.value.slice(0, 40); renderChart(); renderOut(); save(); } }
+  if(t.id === 'title'){ started(); piece().title = t.value.slice(0, 80); renderPieces(); save(); uCheck(); return; }
+  if(t.dataset.name){ var r = ringer(t.dataset.name); if(r){ started(); r.name = t.value.slice(0, 40); renderChart(); renderOut(); save(); uCheck(); } }
 });
 $('proKey').addEventListener('keydown', function(e){ if(e.key === 'Enter') unlock(); });
 
@@ -1404,8 +1448,10 @@ document.addEventListener('pointerdown', function(e){ PTR = true; EAT = false; i
 window.addEventListener('click', function(e){ if(EAT){ EAT = false; e.stopPropagation(); e.preventDefault(); } }, true);
 function takePro(){ PRO = lsGet(PROKEY, {}); renderPro(); drawWhenFree(); }
 
+var U_LOAD = (function(){ try{ var st = lsGet(KEY, null); return valid(st) && uOwn(st); }catch(e){ return false; } })();   // own data saved before this visit
 openShared();
 renderAll();
+uDay(U_LOAD, true);
 scrollPickerTo(piece().bells.length ? piece().bells[0] : S.set.lo);
 try{ var seenPro = false; new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting && !seenPro && !isPro()){ seenPro = true; track('pro-view'); } }); }).observe($('proSec')); }catch(e){}
 if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://' + GC_CODE + '.goatcounter.com/count'); document.head.appendChild(gs); }
@@ -1419,6 +1465,7 @@ if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src 
   if(via.indexOf('selftest') === 0 && q.get('fire') === 'all'){   // live check only (media-a 11-24): every event once, plus its .selftest copy
     ['tool-start','chart-made','chart-used','print-chart','print-cards','print-slip','print-season','absent-used','share','copy-text','open-shared',
      'pro-view','pro-limit','buy-click','pro-unlocked','pro-gift','pro-notfound','bell-moved','lock','mode-even','mode-usual','cover-near','cover-octave','backup'].forEach(function(n){ track(n); });
+    ['u-start','u-result','u-export','u-wall','u-return','u-size-1','u-size-2','u-size-3-5','u-size-6-10','u-size-11-20','u-size-21-50','u-size-51+'].forEach(uSend);   // unified funnel: .selftest* only
   }
 })();
 /* ---------- paid pass-on links (11-30; the same block in 15 tools, only its last line differs) ----------
