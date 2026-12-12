@@ -106,6 +106,7 @@ input[type=text]:focus,input[type=email]:focus{border-color:var(--ink)}
 .who b{display:block}
 .who .pos{font-size:14px;color:var(--ink2);font-weight:700}
 .who .bells{font-size:18px;font-weight:700;letter-spacing:.02em}
+.who small{display:block;font-size:14px;color:var(--ink2);line-height:1.4}   /* 12-12: was inline, ran into the bell list */
 .who .warn{color:var(--red);font-size:15px}
 .who .out{opacity:.6;text-decoration:line-through}
 
@@ -1045,6 +1046,12 @@ function renderPieces(){
 }
 
 /* ---------- step 3: the table chart ---------- */
+function fitZones(g){   // 12-12: a label that doesn't fit its zone (a one-bell four-in-hand B6/C7 zone is 42px) shows only the ringer's number;
+  // the name stays in the tooltip and the cards. +6: overflowing only into the 4px side padding still reads whole. Run again once web fonts load.
+  Array.prototype.forEach.call(g.querySelectorAll('.zone[data-n]'), function(z){ z.textContent = z.getAttribute('data-full'); if(z.scrollWidth > z.clientWidth + 6) z.textContent = z.getAttribute('data-n'); });
+}
+function refitZones(){ var g = document.getElementById('grid'); if(g) fitZones(g); }
+try { document.fonts.ready.then(refitZones); document.fonts.addEventListener('loadingdone', refitZones); } catch(e){}   // ready can resolve before the page's fonts even start loading
 function bellSize(m){ return Math.max(24, HB.isNat(m) ? Math.round(46 - (m - 36) * 0.25) : Math.round(34 - (m - 36) * 0.15)); }
 function renderChart(){
   var p = piece(), v = view(p), a = v.assign, bells = p.bells, moved = {}, out = S.out, html = '';
@@ -1063,7 +1070,7 @@ function renderChart(){
   nats.forEach(function(m){ var o = base[m]; if(!out[o]) return; var last = usualRuns[usualRuns.length-1]; if(last && last.o === o && last.to === nats[nats.indexOf(m)-1]) last.to = m; else usualRuns.push({o:o, from:m, to:m}); });
   runs.forEach(function(r){
     var l = pos[r.from] + 2, w = pos[r.to] - pos[r.from] + W - 4, i = rIndex(r.o);
-    html += '<div class="zone" style="left:' + l + 'px;top:' + ZY + 'px;width:' + w + 'px;background:' + rColor(r.o) + '" title="' + esc(rName(r.o)) + '">' + (i >= 0 ? (i+1) + '. ' : '') + esc(rName(r.o)) + '</div>';
+    html += '<div class="zone"' + (i >= 0 ? ' data-n="' + (i+1) + '" data-full="' + esc((i+1) + '. ' + rName(r.o)) + '"' : '') + ' style="left:' + l + 'px;top:' + ZY + 'px;width:' + w + 'px;background:' + rColor(r.o) + '" title="' + esc(rName(r.o)) + '">' + (i >= 0 ? (i+1) + '. ' : '') + esc(rName(r.o)) + '</div>';
   });
   usualRuns.forEach(function(r){
     var l = pos[r.from] + 2, w = pos[r.to] - pos[r.from] + W - 4;
@@ -1075,6 +1082,7 @@ function renderChart(){
     html += '<button class="' + cls + '" data-cbell="' + m + '" style="left:' + (cx - s/2) + 'px;top:' + (cy - s/2) + 'px;width:' + s + 'px;height:' + s + 'px;--c:' + rColor(o) + '" aria-label="' + L(m) + ', rung by ' + esc(rName(o)) + '"><span class="ring"></span>' + L(m).replace(/\d+$/, '<small style="font-size:9px">$&</small>') + '</button>';
   });
   var g = $('grid'); g.style.width = width + 'px'; g.style.height = (usualRuns.length ? ZY + 76 : ZY + 38) + 'px'; g.innerHTML = html;
+  fitZones(g);
   var dbls = bells.filter(function(m){ var x = HB.anchorOf(m, S.set.lo, S.set.hi, spOf(p)); return HB.doubles(m, S.set.lo, S.set.hi, spOf(p)) && a[x] !== undefined; });
   var hasTreble = dbls.length && dbls.every(function(m){ var x = HB.anchorOf(m, S.set.lo, S.set.hi, spOf(p)), n = HB.letterNat(m, spOf(p)); return a[x] === a[m] || (n !== m && a[n] === a[m]); });   // only when it is true for all of them (r4 code #11)
   $('legend').textContent = bells.length ? 'Bass on the left, treble on the right, as the ringers see the table. Sharps and flats sit between their two naturals and go with their letter as written.' + (hasTreble ? ' Bells above C7 are rung four-in-hand by the ringer of the same note an octave down.' : '') + (v.moves.length ? ' Red dot = covering for someone this week.' : '') : 'Add some bells in step 2.';
