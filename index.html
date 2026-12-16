@@ -227,7 +227,7 @@ footer{margin:40px 0 30px;color:var(--ink2);font-size:15px}
         <label id="bassWrap">Bass ringers: <select id="optBass" aria-label="How the bass bells are split"></select></label>
       </div>
       <div class="ringers" id="ringers"></div>
-      <p style="margin:10px 0 0">🔒 = keep this ringer on their usual bells, even when you even out a piece.</p>
+      <p style="margin:10px 0 0">🔒 = this ringer keeps their usual bells and takes no extra ones, when you even out a piece or when someone is out.</p>
     </section>
 
     <section class="step" id="sPiece" aria-labelledby="hPiece">
@@ -663,9 +663,12 @@ var HB = (function(){
                 the neighbors instead of making three octaves in one hand (r3 director #6); everything else as 'near'.
      A bell above C7 that its ringer holds four-in-hand with the note an octave down follows that bell.
      u = the set's positions (unitFn), so bass groups are not cut for free (r3 code #9). Returns {assign, moves:[{bell, from, to}]};
-     to is null when nobody is left to take a bell. */
-  function cover(assign, order, absent, how, wfn, spell, u){
-    wfn = wfn || weight; u = u || function(m){ return unit(m, spell); };
+     to is null when nobody is left to take a bell.
+     locked = {id:1} ringers who keep their own bells and take nobody else's (12-16, director feedback: who can manage an extra bell is
+     the director's call). A locked ringer is a wall: help comes from the ringers before it, so bells still never cross. Only when both
+     sides of an absent block are walled right away does a locked ringer take bells (lockedTook lists them, the page says so). */
+  function cover(assign, order, absent, how, wfn, spell, u, locked){
+    wfn = wfn || weight; u = u || function(m){ return unit(m, spell); }; locked = locked || {};
     var isOut = {}; absent.forEach(function(id){ isOut[id] = 1; });
     var here = order.filter(function(id){ return !isOut[id]; });
     var bells = sorted(Object.keys(assign).map(Number)), out = {};
@@ -705,7 +708,7 @@ var HB = (function(){
     if(how === 'octave'){
       bells.filter(function(m){ return isNat(m) && dbl[m] === undefined && m >= 84 && isOut[assign[m]]; }).forEach(function(m){
         var r = assign[m - 12];
-        if(r === undefined || isOut[r]) return;
+        if(r === undefined || isOut[r] || locked[r]) return;   // 12-16: a locked ringer takes nothing; the neighbors do
         if(assign[m - 24] === r) return;
         var accs = bells.filter(function(x){ return dbl[x] === m && Math.abs(x - m) === 1; }), keep = m >= 95, rel = [];
         if(!keep) [m].concat(accs).forEach(function(z){ bells.forEach(function(x){ if(dbl[x] === z && x - z >= 11) rel.push(x); }); });
@@ -719,8 +722,14 @@ var HB = (function(){
       var ids = order.slice(i, j + 1), list = core.filter(function(m){ return ids.indexOf(out[m]) >= 0; });
       if(!list.length) return;
       var dn = [], up = [];
-      for(var p = i - 1; p >= 0; p--) if(!isOut[order[p]]) dn.push(order[p]);
-      for(p = j + 1; p < order.length; p++) if(!isOut[order[p]]) up.push(order[p]);
+      function reachOut(wall){
+        dn = []; up = [];
+        for(var p = i - 1; p >= 0; p--){ if(isOut[order[p]]) continue; if(wall && locked[order[p]]) break; dn.push(order[p]); }
+        for(p = j + 1; p < order.length; p++){ if(isOut[order[p]]) continue; if(wall && locked[order[p]]) break; up.push(order[p]); }
+      }
+      reachOut(true);
+      var forced = !dn.length && !up.length;
+      if(forced){ reachOut(false); dn = dn.slice(0, 1); up = up.slice(0, 1); }   // walled in on both sides: only the two locked neighbors take them, nobody further is re-split
       var save = {}; bells.forEach(function(m){ save[m] = out[m]; });
       function restore(){ bells.forEach(function(m){ out[m] = save[m]; }); }
       // step 1: nearest neighbours only, each keeps their own bells
@@ -749,6 +758,7 @@ var HB = (function(){
         if(split() <= LIMIT + 0.5 + 1e-9){ left = left.concat(sevens); return; }   // a little over beats moving more people (the page warns)
         sevens.forEach(function(x){ dbl[x] = sd[x]; }); split();
       }
+      if(forced) return;                                      // walled in: no wider re-split through locked ringers
       // step 2: one more ringer on each side, then (only if still over) two more (four on one side at the end of the table); re-split that stretch (order kept, nobody crosses)
       var bestWorst = worst, bestState = {}; bells.forEach(function(m){ bestState[m] = out[m]; });
       var reach = 1 + WIDEN * (dn.length && up.length ? 1 : 2);   // at the end of the table all the help comes from one side
@@ -776,7 +786,8 @@ var HB = (function(){
     left.forEach(function(x){ out[x] = null; });
     var res = {}; bells.forEach(function(m){ if(out[m] !== null && out[m] !== undefined) res[m] = out[m]; });
     var moves = bells.filter(function(m){ return res[m] !== assign[m]; }).map(function(m){ return {bell:m, from:assign[m], to:res[m] === undefined ? null : res[m]}; });
-    return {assign:res, moves:moves, left:left, noRoom:noRoom.filter(function(m){ return res[m] !== undefined && res[m] !== assign[m - 12]; })};   // left = 7s left out this week; noRoom = bells octave mode could not send down
+    var lockedTook = order.filter(function(id){ return locked[id] && !isOut[id] && moves.some(function(mv){ return mv.to === id; }); });
+    return {assign:res, moves:moves, left:left, lockedTook:lockedTook, noRoom:noRoom.filter(function(m){ return res[m] !== undefined && res[m] !== assign[m - 12]; })};   // left = 7s left out this week; noRoom = bells octave mode could not send down
   }
   return {LETTERS:LETTERS, NEUTRAL:NEUTRAL, TOP:TOP, isNat:isNat, octave:octave, name:name, label:label, both:both, letter:letter, parse:parse, unit:unit,
           range:range, naturals:naturals, sorted:sorted, standardCount:standardCount, standardInfo:standardInfo, unitFn:unitFn, plan:plan,
@@ -985,10 +996,11 @@ function assignOf(p){
 }
 /* This week's view: the piece's chart with the absent ringers covered. */
 function view(p){
-  var a = assignOf(p), out = outIds();
+  var a = assignOf(p), out = outIds(), locked = {};
   if(!out.length) return {assign:a, moves:[]};
+  S.ringers.forEach(function(r){ if(r.lock) locked[r.id] = 1; });   // 12-16: a locked ringer takes no one else's bells this week either
   var sp = spOf(p);
-  return HB.cover(a, ids(), out, S.how, wOf(p), sp, HB.unitFn(S.set.lo, S.set.hi, sp));
+  return HB.cover(a, ids(), out, S.how, wOf(p), sp, HB.unitFn(S.set.lo, S.set.hi, sp), locked);
 }
 
 /* ---------- step 1: choir ---------- */
@@ -1009,7 +1021,7 @@ function renderChoir(){
     return '<div class="rg' + (r.lock ? ' locked' : '') + '"><span class="dot" style="background:' + rColor(r.id) + '"></span><span class="pos">' + (i+1) + '</span>'
       + '<input type="text" data-name="' + r.id + '" value="' + esc(r.name) + '" placeholder="Ringer ' + (i+1) + '" aria-label="Name of ringer ' + (i+1) + '">'
       + '<span class="usual">' + (mine.length ? esc(span(mine)).replace(/^\S+/, '<span style="white-space:nowrap">$&</span>') : 'no bells') + '</span>'
-      + '<button class="lock" data-lock="' + r.id + '" aria-pressed="' + (r.lock ? 'true' : 'false') + '" aria-label="Keep ' + esc(rName(r.id)) + ' on their usual bells" title="Keep on usual bells">🔒</button>'
+      + '<button class="lock" data-lock="' + r.id + '" aria-pressed="' + (r.lock ? 'true' : 'false') + '" aria-label="Keep ' + esc(rName(r.id)) + ' on their usual bells, no extra ones" title="Keep on usual bells, no extra ones">🔒</button>'
       + '<button data-up="' + r.id + '" aria-label="Move ' + esc(rName(r.id)) + ' one place toward the bass" title="Move toward the bass"' + (i === 0 ? ' disabled' : '') + '>↑</button>'
       + '<button data-del="' + r.id + '" aria-label="Remove ' + esc(rName(r.id)) + '" title="Remove"' + (n <= 1 ? ' disabled' : '') + '>✕</button></div>';
   }).join('');
@@ -1155,8 +1167,10 @@ function renderOut(){
   Array.prototype.forEach.call(document.querySelectorAll('[data-how]'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-how') === S.how ? 'true' : 'false'); });
   $('howNote').textContent = HOW_NOTE[S.how];
   var v = view(p);
-  $('moves').innerHTML = (S.how === 'octave' && v.noRoom && v.noRoom.length ? '<li>No room an octave lower for ' + v.noRoom.map(function(m){ return '<b>' + L(m) + '</b>'; }).join(' ') + ', so the neighbors take ' + (v.noRoom.length > 1 ? 'them' : 'it') + '.</li>' : '') + movesText(v, p).map(function(t){ return '<li>' + t + '</li>'; }).join('') || '<li>Their bells aren\'t in this piece. Nothing to change.</li>';
+  $('moves').innerHTML = (S.how === 'octave' && v.noRoom && v.noRoom.length ? '<li>No room an octave lower for ' + v.noRoom.map(function(m){ return '<b>' + L(m) + '</b>'; }).join(' ') + ', so the neighbors take ' + (v.noRoom.length > 1 ? 'them' : 'it') + '.</li>' : '')
+    + (v.lockedTook && v.lockedTook.length ? '<li>' + andList(v.lockedTook.map(function(id){ return '<b>' + esc(rName(id)) + '</b>'; })) + (v.lockedTook.length > 1 ? ' are' : ' is') + ' locked 🔒, but the missing ringer next to them has nobody unlocked on either side, so they take those bells this week. Unlock someone there to spread them further.</li>' : '') + movesText(v, p).map(function(t){ return '<li>' + t + '</li>'; }).join('') || '<li>Their bells aren\'t in this piece. Nothing to change.</li>';
 }
+function andList(a){ return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }   // A / A and B / A, B and C
 /* The change slip. Someone who only gains bells "also takes" them; someone who also hands bells on "now rings ... (was ...)" (r3 director #3). */
 function movesText(v, p){
   var moves = v.moves, base = assignOf(p), by = {}, order = [], gave = {};
