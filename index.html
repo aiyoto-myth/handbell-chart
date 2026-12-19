@@ -1214,7 +1214,10 @@ function renderPro(){
   $('proPrice').textContent = PRICE;
   if(isPro()){
     $('proBuy').hidden = true;
-    $('proState').innerHTML = '<p class="ok">Pro is on for this browser' + (PRO.email ? ' (' + esc(PRO.email) + ')' : '') + '. Thank you.</p><p>Use "+ Another piece" at the top of step 2. On another computer, enter the same email or code there.</p>';
+    $('proState').innerHTML = '<p class="ok">Pro is on for this browser' + (PRO.email ? ' (' + esc(PRO.email) + ')' : '') + '. Thank you.</p>'
+      + (!MINE && !uOwn(S)   // 12-19 HB-4: unlocked from a letter before any own data: point back up to step 1 instead of leaving them at the bottom
+        ? '<p>Start with your choir in step 1, then fill in your first piece in step 2; "+ Another piece" adds the rest. On another computer, enter the same email or code there.</p><p><button class="btn small" id="btnToChoir">Set up your choir ↑</button></p>'
+        : '<p>Use "+ Another piece" at the top of step 2. On another computer, enter the same email or code there.</p>');
   } else {
     $('proBuy').hidden = false;
     $('proState').innerHTML = /[?&]bought=1/.test(location.search) ? '<p class="ok">Thanks! Enter the email you used at checkout to unlock.</p>' : '';
@@ -1425,6 +1428,7 @@ document.addEventListener('click', function(e){
   if(t.id === 'btnCopy'){ track('copy-text'); trackOnce('chart-used'); uExport(false); copy(asText(), 'Copied. Paste it into an email or text to your ringers.'); return; }
   if(t.id === 'btnShare'){ track('share'); trackOnce('chart-used'); uExport(true); copy(shareLink(), 'Link copied. Whoever opens it sees this chart; their own stays safe.'); return; }
   if(t.id === 'btnUnlock'){ unlock(); return; }
+  if(t.id === 'btnToChoir'){ track('pro-to-choir'); $('sChoir').scrollIntoView({behavior:'smooth'}); var nm = document.querySelector('[data-name]'); if(nm) nm.focus({preventScroll:true}); return; }
   if(d.piece){ S.cur = d.piece; renderAll(); return; }
   if(d.newpiece){
     if(!isPro() && S.pieces.length >= FREE_PIECES){ proGate('Keeping more than one piece'); return; }
