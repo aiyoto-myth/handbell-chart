@@ -19,42 +19,48 @@
 <style>
 :root{
   --paper:#f6efe2; --paper2:#efe5d2; --ink:#1e1912; --ink2:#4a3f31; --line:#d8c9ad;
-  --felt:#1c2540; --felt2:#283357; --bronze:#d6a24a; --bronze2:#b07d2a; --bronzeInk:#2a1d08;
+  --felt:#1c2540; --felt2:#283357; --bronze:#d6a24a; --bronze2:#b07d2a; --bronzeNum:#8f6218; --bronzeInk:#2a1d08;
   --sharp:#3a2c14; --red:#b4232a; --ok:#2f6b3a; --focus:#1d4ed8;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+.skip-link{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none}
+.skip-link:focus{left:12px}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.15;margin:0}
 h1{font-weight:800;font-size:clamp(30px,5.2vw,52px);letter-spacing:-.01em}
 h2{font-weight:600;font-size:clamp(22px,3vw,28px)}
-a{color:inherit}
+a{color:inherit;text-underline-offset:3px}
 button,input,select{font:inherit;color:inherit}
 .keyhint{background:#fde7b0;color:#5a3d00;border-radius:6px;padding:1px 8px;font-size:14px}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
-.top{display:flex;align-items:center;gap:10px;padding:14px 0}
+.top{display:flex;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
 .top b{font-family:Fraunces,Georgia,serif;font-size:20px}
 .top .sp{flex:1}
-.hero{padding:18px 0 8px;display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:end}
+.hero{padding:22px 0 8px;display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:end}
 .hero p{font-size:19px;margin:12px 0 0;max-width:36em}
 .hero .three{list-style:none;margin:0;padding:0;border-left:4px solid var(--bronze2)}
 .hero .three li{padding:6px 0 6px 14px}
 .hero .three b{display:block}
 .step{margin-top:26px;background:#fffaf1;border:1px solid var(--line);border-radius:14px;padding:18px}
 .step > header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:10px}
-.step > header .n{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:28px;color:var(--bronze2);min-width:22px}
+.step > header .n{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:28px;color:var(--bronzeNum);min-width:22px}
 .step > header p{margin:0;flex-basis:100%;color:var(--ink2)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .row[hidden],label[hidden]{display:none}
-.btn{border:2px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:10px;padding:8px 14px;font-weight:700}
-.btn.ghost{background:transparent;color:var(--ink)}
-.btn.small{padding:4px 10px;border-radius:8px;font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:10px;padding:8px 14px;font-weight:700;transition:background-color .15s,border-color .15s}
+.btn:hover:not(:disabled){background:#322a1e;border-color:#322a1e}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn.ghost:hover:not(:disabled){background:var(--paper2);border-color:var(--ink)}
+.btn.small{min-height:38px;padding:5px 11px;border-radius:8px;font-size:15px}
 .btn[aria-pressed=true]{background:var(--bronze);border-color:var(--bronze2);color:var(--bronzeInk)}
+.btn[aria-pressed=true]:hover:not(:disabled){background:#cb953b;border-color:var(--bronzeNum)}
 .btn:disabled{opacity:.45;cursor:default}
-input[type=text],input[type=email]{border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;min-width:0}
-input[type=text]:focus,input[type=email]:focus{border-color:var(--ink)}
+input[type=text],input[type=email],select{border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;min-width:0;min-height:44px}
+select{padding:6px 10px}
+input[type=text]:focus,input[type=email]:focus,select:focus{border-color:var(--ink)}
 .title-in{font-family:Fraunces,Georgia,serif;font-size:20px;font-weight:600;flex:1 1 260px}
 .stat{font-weight:700}
 .note{background:var(--paper2);border-radius:10px;padding:10px 12px;margin-top:10px}
@@ -67,22 +73,26 @@ input[type=text]:focus,input[type=email]:focus{border-color:var(--ink)}
 .kbd button{position:absolute;border-radius:8px;font-size:12px;font-weight:700;padding:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}
 .kbd .nat{top:34px;width:34px;height:82px;background:#fff;border:2px solid var(--line);color:var(--ink2)}
 .kbd .acc{top:0;width:28px;height:58px;background:#e8dcc4;border:2px solid #c9b791;color:var(--ink2);z-index:2;font-size:11px}
-.kbd .on.nat{background:var(--bronze);border-color:var(--bronze2);color:var(--bronzeInk)}
-.kbd .on.acc{background:var(--sharp);border-color:var(--sharp);color:#f3d9a5}
+.kbd .outset.nat{background:#efe6d4;border-style:dashed;border-color:#b8a27a;color:#3d3326}
+.kbd .outset.acc{background:#dfd2b8;border-style:dashed;border-color:#a58e64;color:#2f261b}
+.kbd .on.nat{background:var(--bronze);border-style:solid;border-color:var(--bronze2);color:var(--bronzeInk)}
+.kbd .on.acc{background:var(--sharp);border-style:solid;border-color:var(--sharp);color:#f3d9a5}
 .kbd .oct{position:absolute;top:118px;font-size:12px;color:var(--ink2)}
 
 /* ringers */
 .ringers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:8px;margin-top:10px}
-.rg{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--line);border-radius:10px;padding:4px 6px}
+.rg{display:flex;align-items:center;gap:4px;background:#fff;border:2px solid var(--line);border-radius:10px;padding:4px 6px}
 .rg .dot{width:14px;height:14px;border-radius:50%;flex:none}
-.rg .pos{font-weight:700;min-width:22px;text-align:right}
+.rg .pos{font-weight:700;min-width:20px;text-align:right}
 .rg .usual{font-size:14px;font-weight:700;color:var(--ink2);text-align:right;line-height:1.15}   /* wraps before "+B6" on phones (12-04) */
 .rg button.lock[aria-pressed=true]{color:var(--ink);background:var(--bronze);border-radius:6px}
 .rg.locked{border-color:var(--bronze2)}
-.rg input{border:0;flex:1;min-width:60px;padding:6px 4px;background:transparent}
-.rg button{border:0;background:transparent;font-size:16px;padding:4px 6px;color:var(--ink2)}
+.rg input{border:0;flex:1;min-width:60px;min-height:44px;padding:6px 4px;background:transparent}
+.rg button{border:0;background:transparent;font-size:16px;min-width:38px;min-height:44px;padding:4px;border-radius:8px;color:var(--ink2);display:inline-flex;align-items:center;justify-content:center}
+.rg button:hover:not(:disabled){background:var(--paper2);color:var(--ink)}
 .stepper{display:inline-flex;align-items:center;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
-.stepper button{border:0;background:var(--ink);color:var(--paper);width:40px;height:40px;font-size:22px;font-weight:700}
+.stepper button{border:0;background:var(--ink);color:var(--paper);width:44px;height:44px;font-size:22px;font-weight:700}
+.stepper button:hover{background:#322a1e}
 .stepper output{min-width:54px;text-align:center;font-weight:700;font-size:20px}
 
 /* the table chart */
@@ -109,16 +119,16 @@ input[type=text]:focus,input[type=email]:focus{border-color:var(--ink)}
 .who .bells{font-size:18px;font-weight:700;letter-spacing:.02em}
 .who small{display:block;font-size:14px;color:var(--ink2);line-height:1.4}   /* 12-12: was inline, ran into the bell list */
 .who .warn{color:var(--red);font-size:15px}
-.who .out{opacity:.6;text-decoration:line-through}
+.who .out{color:var(--ink2);text-decoration:line-through}
 
 .menu{position:fixed;z-index:20;background:#fff;border:2px solid var(--ink);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:6px;max-height:60vh;overflow:auto;min-width:200px;max-width:calc(100vw - 16px);overflow-wrap:anywhere}
 .menu p{margin:4px 8px 6px;font-weight:700}
-.menu button{display:flex;gap:8px;align-items:center;width:100%;border:0;background:transparent;padding:8px;border-radius:8px;text-align:left}
+.menu button{display:flex;gap:8px;align-items:center;width:100%;min-height:44px;border:0;background:transparent;padding:8px;border-radius:8px;text-align:left}
 .menu button:hover,.menu button:focus{background:var(--paper2)}
 .menu .dot{width:14px;height:14px;border-radius:50%}
 
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.chip{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:5px 12px;font-weight:700}
+.chip{min-height:44px;border:2px solid var(--ink);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700}
 .chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .moves{margin:10px 0 0;padding:0;list-style:none}
@@ -126,7 +136,7 @@ input[type=text]:focus,input[type=email]:focus{border-color:var(--ink)}
 .moves b{font-size:18px}
 
 .pieces{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.pieces button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font-weight:700;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pieces button{min-height:44px;border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font-weight:700;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pieces button[aria-current=true]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
 
 .how{margin-top:34px}
@@ -142,6 +152,11 @@ footer .free-line{margin:0 0 10px;color:var(--ink);font-size:17px;font-weight:70
 @media (max-width:760px){
   .hero{grid-template-columns:1fr}
   body{font-size:16px}
+  .step{padding:14px}
+  .btn.small{min-height:44px;padding:8px 12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
 @media print{
   @page{size:landscape;margin:10mm}
@@ -175,12 +190,15 @@ footer .free-line{margin:0 0 10px;color:var(--ink);font-size:17px;font-weight:70
 </style>
 </head>
 <body>
-<div id="shareBar" hidden><div class="wrap"><span id="shareMsg">This chart was shared with you. Your own chart is safe.</span><button class="btn small" id="btnKeepShared">Make this my chart</button><button class="btn small ghost" id="btnBackMine">Back to mine</button></div></div>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div id="shareBar" role="region" aria-label="Shared chart notice" hidden><div class="wrap"><span id="shareMsg">This chart was shared with you. Your own chart is safe.</span><button class="btn small" id="btnKeepShared">Make this my chart</button><button class="btn small ghost" id="btnBackMine">Back to mine</button></div></div>
 <div class="wrap">
-  <div class="top">
+  <header class="top">
     <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c-1.4 0-2.4 1-2.4 2.3v2.1C9.4 8.6 7 12.3 7 16.6V22l-2.4 3h22.8L25 22v-5.4c0-4.3-2.4-8-6.6-9.2V5.3C18.4 4 17.4 3 16 3z" fill="#b07d2a"/><circle cx="16" cy="28" r="2.6" fill="#1e1912"/></svg>
     <b>Handbell Chart</b><span class="sp"></span>
-  </div>
+  </header>
+
+  <main id="main-content">
   <section class="hero">
     <div>
       <h1>Who rings which bells, for the ringers you actually have.</h1>
@@ -193,7 +211,6 @@ footer .free-line{margin:0 0 10px;color:var(--ink);font-size:17px;font-weight:70
     </ul>
   </section>
 
-  <main>
     <section class="step" id="sChoir" aria-labelledby="hChoir">
       <header><span class="n">1</span><h2 id="hChoir">Your choir</h2>
         <p>Your bell set and your ringers, bass end first. Everyone gets a usual position that stays the same from piece to piece.</p></header>
@@ -204,17 +221,17 @@ footer .free-line{margin:0 0 10px;color:var(--ink);font-size:17px;font-weight:70
         <button class="btn ghost small" data-set="60,96">3 octaves C4–C7</button>
         <button class="btn ghost small" data-set="55,103">4 octaves G3–G7</button>
         <button class="btn ghost small" data-set="48,108">5 octaves C3–C8</button>
-        <label>Other: <select id="setLo" aria-label="Lowest bell"></select> to <select id="setHi" aria-label="Highest bell"></select></label>
+        <span class="set-other">Other: <select id="setLo" aria-label="Lowest bell"></select> to <select id="setHi" aria-label="Highest bell"></select></span>
       </div>
       <div class="row" style="margin-top:12px">
         <span>Ringers:</span>
         <div class="stepper" role="group" aria-label="Number of ringers"><button id="rMinus" aria-label="One fewer ringer">−</button><output id="rCount">0</output><button id="rPlus" aria-label="One more ringer">+</button></div>
-        <span id="stdNote"></span>
+        <span id="stdNote" aria-live="polite"></span>
       </div>
       <div class="row" id="habits" style="margin-top:12px" hidden>
         <span>Your choir's habit:</span>
-        <label id="cs7Wrap">C♯7 goes to <select id="optCs7" aria-label="Who rings C sharp 7"><option value="c6">the C6 D6 ringer (with C♯6)</option><option value="c7">the B6 C7 ringer (with C7)</option></select></label>
-        <label id="bassWrap">Bass ringers: <select id="optBass" aria-label="How the bass bells are split"></select></label>
+        <label id="cs7Wrap" for="optCs7">C♯7 goes to <select id="optCs7" aria-label="Who rings C sharp 7"><option value="c6">the C6 D6 ringer (with C♯6)</option><option value="c7">the B6 C7 ringer (with C7)</option></select></label>
+        <label id="bassWrap" for="optBass">Bass ringers: <select id="optBass" aria-label="How the bass bells are split"></select></label>
       </div>
       <div class="ringers" id="ringers"></div>
       <p style="margin:10px 0 0">🔒 = this ringer keeps their usual bells and takes no extra ones, when you even out a piece or when someone is out.</p>
@@ -226,7 +243,7 @@ footer .free-line{margin:0 0 10px;color:var(--ink);font-size:17px;font-weight:70
         <p>Copy the bells from the "handbells used" chart on the first page of the music. Click a bell to add or remove it.</p></header>
       <div class="row">
         <input type="text" class="title-in" id="title" placeholder="Name of the piece" aria-label="Name of the piece">
-        <label>Key: <select id="keySel" aria-label="Key of the piece"></select></label> <span id="keyHint" class="keyhint" hidden>guessed: check it</span>
+        <label for="keySel">Key: <select id="keySel" aria-label="Key of the piece"></select></label> <span id="keyHint" class="keyhint" hidden>guessed: check it</span>
       </div>
       <div class="row" style="margin-top:10px">
         <button class="btn ghost small" id="btnAllNat">All naturals in my set</button>
@@ -242,18 +259,18 @@ footer .free-line{margin:0 0 10px;color:var(--ink);font-size:17px;font-weight:70
       <div class="row" id="spellRow" style="margin-top:10px" hidden></div>
       <p id="spellNote" style="margin:6px 0 0" hidden>These follow the key. If the music writes one the other way, switch it. A sharp goes to the ringer of the note it raises (G♯ to the G ringer); a flat goes to the ringer of its own letter (A♭ to the A ringer). Written both ways in one piece? The chart gives a bell to one ringer per piece: set the spelling used most, and pencil the other spelling's bars into both ringers' music.</p>
       <div class="kbd-scroll" id="kbdScroll"><div class="kbd" id="kbd"></div></div>
-      <div class="row" style="margin-top:14px"><span id="bellStat" class="stat"></span></div>
+      <div class="row" style="margin-top:14px"><span id="bellStat" class="stat" aria-live="polite"></span></div>
       <div class="mode" role="group" aria-label="How to assign this piece">
         <button class="btn ghost small" data-mode="usual">Usual positions</button>
         <button class="btn ghost small" data-mode="even">Even out for this piece</button>
       </div>
-      <p id="modeNote" style="margin:8px 0 0"></p>
+      <p id="modeNote" style="margin:8px 0 0" aria-live="polite"></p>
     </section>
 
     <section class="step" id="sChart" aria-labelledby="hChart">
       <header><span class="n">3</span><h2 id="hChart">The table</h2>
         <p id="chartHint">Click any bell to give it to someone else for this piece.</p></header>
-      <div id="outBanner" class="note warn" hidden></div>
+      <div id="outBanner" class="note warn" aria-live="polite" hidden></div>
       <div class="table-scroll"><div class="felt" id="felt"><div class="grid" id="grid"></div><div class="legend" id="legend"></div></div></div>
       <div class="who" id="who"></div>
       <div class="row" style="margin-top:14px">
@@ -264,7 +281,7 @@ footer .free-line{margin:0 0 10px;color:var(--ink);font-size:17px;font-weight:70
         <button class="btn ghost" id="btnShare">Share link</button>
         <button class="btn ghost" id="btnReset" hidden>Undo my changes to this piece</button>
       </div>
-      <div id="explain" class="note" hidden></div>
+      <div id="explain" class="note" aria-live="polite" hidden></div>
     </section>
 
     <section class="step" id="sOut" aria-labelledby="hOut">
@@ -307,13 +324,13 @@ footer .free-line{margin:0 0 10px;color:var(--ink);font-size:17px;font-weight:70
       <h3>What it can't see</h3>
       <p>It doesn't read your music, so it can't tell when two of one ringer's bells sound together. Look over the hard passages and move a bell if needed. Four bells is a normal load: two in hand, two on the table. More means more picking up and putting down.</p>
     </section>
+  </main>
 
     <footer>
       <p class="free-line">Free for every choir. If it helps, tell your area newsletter or guild.</p>
       Handbell Chart by <a href="https://samsbench.com/?via=hb-footer">Sam's Bench (samsbench.com)</a>. Your choir's names stay in this browser; nothing is uploaded. Use "Save a backup" to keep a copy.
       <button class="btn ghost small" id="btnBackup">Save a backup</button> <button class="btn ghost small" id="btnRestore">Restore a backup</button>
     <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a> · <a href="https://samsbench.com/?via=hb-footer">All tools at samsbench.com</a></p></footer>
-  </main>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="printArea"></div>
@@ -778,7 +795,7 @@ var APP_KEY = 'handbell-chart';
    work for everyone. Old Whop/gift-code wiring is gone; a leftover hbc.pro entry in localStorage is simply never read. */
 var GIFT_LEGACY = [];   // build.py still fills this marker; it stays empty and unused
 var KEY = 'hbc.v2';
-var COLORS = ['#c0392b','#1f5fbf','#1e8449','#8e44ad','#d35400','#0e7c86','#c2185b','#5d6d1a','#283593','#8d5524','#0277bd','#6a1b9a','#2e7d32','#ad1457','#455a64','#e65100'];
+var COLORS = ['#c0392b','#1f5fbf','#1e8449','#8e44ad','#b84700','#0e7c86','#c2185b','#5d6d1a','#283593','#8d5524','#0277bd','#6a1b9a','#2e7d32','#ad1457','#455a64','#b33f00'];
 var LO = 36, HI = 108;   // picker and set selectors: C2..C8
 
 /* ---------- measurement (GoatCounter). Copied from Family Formals: the ?via code follows the visitor down the funnel. ---------- */
@@ -1006,12 +1023,12 @@ function renderPicker(){
   var p = piece(), on = {}; p.bells.forEach(function(m){ on[m] = 1; });
   var html = '', x = 0, W = 36;
   for(var m = LO; m <= HI; m++){
-    var inSet = m >= S.set.lo && m <= S.set.hi, st = (inSet ? '' : 'opacity:.55;');
+    var inSet = m >= S.set.lo && m <= S.set.hi, outCls = inSet ? '' : ' outset';
     if(HB.isNat(m)){
-      html += '<button class="nat' + (on[m] ? ' on' : '') + '" style="left:' + x + 'px;' + st + '" data-bell="' + m + '" aria-pressed="' + (on[m] ? 'true' : 'false') + '" aria-label="' + L(m) + (inSet ? '' : ' (not in your set)') + '">' + L(m) + '</button>';
+      html += '<button class="nat' + outCls + (on[m] ? ' on' : '') + '" style="left:' + x + 'px" data-bell="' + m + '" aria-pressed="' + (on[m] ? 'true' : 'false') + '" aria-label="' + L(m) + (inSet ? '' : ' (not in your set)') + '">' + L(m) + '</button>';
       x += W;
     } else {
-      html += '<button class="acc' + (on[m] ? ' on' : '') + '" style="left:' + (x - 14) + 'px;' + st + '" data-bell="' + m + '" aria-pressed="' + (on[m] ? 'true' : 'false') + '" aria-label="' + L(m) + '">' + L(m).replace(/\d+$/, '') + '</button>';
+      html += '<button class="acc' + outCls + (on[m] ? ' on' : '') + '" style="left:' + (x - 14) + 'px" data-bell="' + m + '" aria-pressed="' + (on[m] ? 'true' : 'false') + '" aria-label="' + L(m) + (inSet ? '' : ' (not in your set)') + '">' + L(m).replace(/\d+$/, '') + '</button>';
     }
   }
   var k = $('kbd'); k.style.width = x + 'px'; k.innerHTML = html;
@@ -1281,11 +1298,11 @@ function closeMenu(back){ if(menuEl){ menuEl.remove(); menuEl = null; if(back &&
 function openMenu(m, anchor){
   closeMenu(); menuFrom = anchor;
   var p = piece(), a = assignOf(p), cur = a[m], loads = HB.loads(a);
-  menuEl = document.createElement('div'); menuEl.className = 'menu'; menuEl.setAttribute('role', 'menu');
+  menuEl = document.createElement('div'); menuEl.className = 'menu'; menuEl.setAttribute('role', 'menu'); menuEl.setAttribute('aria-label', 'Assign ' + L(m) + ' to a ringer');
   menuEl.innerHTML = '<p>Who rings ' + L(m) + ' in this piece?</p>' + S.ringers.map(function(r, i){
     return '<button role="menuitem" data-give="' + r.id + '" data-bellm="' + m + '"' + (r.id === cur ? ' aria-current="true"' : '') + '><span class="dot" style="background:' + rColor(r.id) + '"></span>' + (i+1) + '. ' + esc(rName(r.id)) + ' <small>(' + (loads[r.id]||0) + ' bells)</small>' + (r.id === cur ? ' ✓' : '') + '</button>';
   }).join('');
-  document.body.appendChild(menuEl);
+  (document.querySelector('main') || document.body).appendChild(menuEl);
   var rc = anchor.getBoundingClientRect(), mw = menuEl.offsetWidth, mh = menuEl.offsetHeight;
   var left = Math.min(Math.max(8, rc.left), window.innerWidth - mw - 8), top = rc.bottom + 6;
   if(top + mh > window.innerHeight - 8) top = Math.max(8, rc.top - mh - 6);
