@@ -77,7 +77,6 @@ input[type=text]:focus,input[type=email]:focus,select:focus{border-color:var(--i
 .kbd .outset.acc{background:#dfd2b8;border-style:dashed;border-color:#a58e64;color:#2f261b}
 .kbd .on.nat{background:var(--bronze);border-style:solid;border-color:var(--bronze2);color:var(--bronzeInk)}
 .kbd .on.acc{background:var(--sharp);border-style:solid;border-color:var(--sharp);color:#f3d9a5}
-.kbd .oct{position:absolute;top:118px;font-size:12px;color:var(--ink2)}
 
 /* ringers */
 .ringers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:8px;margin-top:10px}
@@ -166,14 +165,12 @@ footer .free-line{margin:0 0 10px;color:var(--ink);font-size:17px;font-weight:70
   .pa-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #000;margin-bottom:8px}
   .pa-head h1{font-size:22pt}
   .pa-strip{display:grid;grid-template-columns:repeat(var(--cols,6),1fr);gap:0;margin:6mm 0}
-  .pa-col{min-height:55mm}
-  .pa-col{border:1.5px solid #000;margin:-0.75px;padding:4px 6px 6px;min-width:0;break-inside:avoid}
+  .pa-col{min-height:55mm;border:1.5px solid #000;margin:-0.75px;padding:4px 6px 6px;min-width:0;break-inside:avoid}
   .pa-col h3{font-family:Arial,sans-serif;font-size:12pt;margin:0 0 3px;border-bottom:5px solid var(--c);padding-bottom:2px}
   .pa-col h3 i{font-style:normal;display:block;font-size:20pt}
   .pa-col .b{font-size:26pt;font-weight:700;line-height:1.25}
   .pa-col .b span{white-space:nowrap}
   .pa-col.out h3{text-decoration:line-through}
-  .pa-col .mv{font-size:10pt;font-weight:700}
   .pa-cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6mm}
   .pa-card{border:1.5px dashed #000;padding:5mm;break-inside:avoid;min-height:45mm}
   .pa-card h2{font-family:Arial,sans-serif;font-size:18pt;border-bottom:5px solid var(--c)}
@@ -183,7 +180,6 @@ footer .free-line{margin:0 0 10px;color:var(--ink);font-size:17px;font-weight:70
   .pa-card td{border-top:1px solid #999;padding:1.5mm 1mm;vertical-align:top}
   .pa-card td.b2{font-weight:700}
   .pa-foot{font-size:9pt;margin-top:6mm}
-  .pa-page{break-after:page}
   .pa-slip{border:2px solid #000;padding:5mm;margin-bottom:5mm;break-inside:avoid}
   .pa-slip li{font-size:14pt;margin:1.5mm 0}
 }
@@ -822,18 +818,23 @@ var SRC = (function(){ try{
 }catch(e){ return ''; } })();
 var FUNNEL_EV = {'tool-start':1, 'chart-made':1, 'chart-used':1, 'print-chart':1, 'print-cards':1, 'print-slip':1, 'print-season':1, 'absent-used':1, 'share':1, 'copy-text':1,
                  'open-shared':1};
-var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0;
+var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, GC_TRIES = 0;
 /* Hits leave one at a time, 700 ms apart. GoatCounter's /count allows 4 requests/second per IP+UA (source: cmd/goatcounter/serve.go
    -ratelimit default count:4/1); 11-24 live tests lost half the hits fired at once, and 3 of 17 at 350 ms spacing. */
 function track(name){
   try{
-    if(SRC && FUNNEL_EV[name]) QUEUE.push(name + '.' + SRC);
+    if(SRC && FUNNEL_EV[name]){ if(QUEUE.length >= 200) QUEUE.shift(); QUEUE.push(name + '.' + SRC); }
+    if(QUEUE.length >= 200) QUEUE.shift();
     QUEUE.push(name); drain();
   }catch(e){}
 }
 function drain(){
   if(SENDING || !QUEUE.length) return;
-  if(!(window.goatcounter && window.goatcounter.count)){ SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 400); return; }   // count.js loads async
+  if(!(window.goatcounter && window.goatcounter.count)){
+    if(++GC_TRIES > 50){ QUEUE.length = 0; SENDING = false; return; }
+    SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 400); return;
+  }   // count.js loads async
+  GC_TRIES = 0;
   if(!GC_READY){ GC_READY = Date.now(); }
   if(Date.now() - GC_READY < 1500){ SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 1500 - (Date.now() - GC_READY)); return; }   // count.js sends its own pageview first; 11-24 live tests lost the hits right after it
   var n = QUEUE.shift(); SENDING = true;
@@ -920,8 +921,8 @@ function valid(st){
 }
 function cleanSpell(o){ var r = {}; if(o && typeof o === 'object') [1,3,6,8,10].forEach(function(k){ if(o[k] === '#' || o[k] === 'b') r[k] = o[k]; }); return r; }
 var S = lsGet(KEY, null); if(!valid(S)) S = example();
-var MINE = null;          // while looking at a shared chart, the visitor's own state waits here
-function save(){ if(MINE) return; lsSet(KEY, S); }
+var MINE = null, SAVE_WARN = false;          // while looking at a shared chart, the visitor's own state waits here
+function save(){ if(MINE) return; if(!lsSet(KEY, S) && !SAVE_WARN){ SAVE_WARN = true; say('This browser won\'t save your chart (storage full or private mode). Use "Save a backup" to keep it.'); } }
 function piece(){ for(var i = 0; i < S.pieces.length; i++) if(S.pieces[i].id === S.cur) return S.pieces[i]; S.cur = S.pieces[0].id; return S.pieces[0]; }
 function ids(){ return S.ringers.map(function(r){ return r.id; }); }
 function ringer(id){ for(var i = 0; i < S.ringers.length; i++) if(S.ringers[i].id === id) return S.ringers[i]; return null; }
@@ -960,7 +961,7 @@ function fourInHand(mine, p){   // "E6+E7, F6+F7": the octave pairs a ringer hol
   var g = {}; mine.forEach(function(m){ var lo = octaveHeld(m, mine); if(lo === null) return; while(octaveHeld(lo, mine) !== null) lo = octaveHeld(lo, mine); (g[lo] = g[lo] || [lo]).push(m); });
   return Object.keys(g).map(function(k){ return g[k].map(function(m){ return L(m, p); }).join('+'); }).join(', ');
 }
-function posLabel(id){ var h = homeChart(), mine = HB.bellsOf(h, id); return 'Pos. ' + (rIndex(id) + 1) + (mine.length ? ' · ' + span(mine) : ''); }
+function posLabel(id, h){ var hc = h || homeChart(), mine = HB.bellsOf(hc, id); return 'Pos. ' + (rIndex(id) + 1) + (mine.length ? ' · ' + span(mine) : ''); }
 /* This piece's chart: usual or evened-out positions (baseOf), then the bells moved by hand. */
 function baseOf(p){
   var h = homeChart(), locked = {}; S.ringers.forEach(function(r){ if(r.lock) locked[r.id] = 1; });
@@ -983,8 +984,11 @@ function view(p){
 
 /* ---------- step 1: choir ---------- */
 function renderChoir(){
-  var opts = ''; for(var m = LO; m <= HI; m++) if(HB.isNat(m)) opts += '<option value="' + m + '">' + L(m) + '</option>';
-  $('setLo').innerHTML = opts; $('setHi').innerHTML = opts; $('setLo').value = S.set.lo; $('setHi').value = S.set.hi;
+  if(!$('setLo').options.length){
+    var opts = ''; for(var m = LO; m <= HI; m++) if(HB.isNat(m)) opts += '<option value="' + m + '">' + L(m) + '</option>';
+    $('setLo').innerHTML = opts; $('setHi').innerHTML = opts;
+  }
+  $('setLo').value = S.set.lo; $('setHi').value = S.set.hi;
   Array.prototype.forEach.call(document.querySelectorAll('[data-set]'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-set') === S.set.lo + ',' + S.set.hi ? 'true' : 'false'); });
   var n = S.ringers.length, si = HB.standardInfo(S.set.lo, S.set.hi), std = si.total, t = '';
   $('rCount').textContent = n;
@@ -1108,19 +1112,19 @@ function renderChart(){
   });
   var g = $('grid'); g.style.width = width + 'px'; g.style.height = (usualRuns.length ? ZY + 76 : ZY + 38) + 'px'; g.innerHTML = html;
   fitZones(g);
-  var dbls = bells.filter(function(m){ var x = HB.anchorOf(m, S.set.lo, S.set.hi, spOf(p)); return HB.doubles(m, S.set.lo, S.set.hi, spOf(p)) && a[x] !== undefined; });
-  var hasTreble = dbls.length && dbls.every(function(m){ var x = HB.anchorOf(m, S.set.lo, S.set.hi, spOf(p)), n = HB.letterNat(m, spOf(p)); return a[x] === a[m] || (n !== m && a[n] === a[m]); });   // only when it is true for all of them (r4 code #11)
+  var sp = spOf(p), wf = wOf(p), hc = homeChart();
+  var dbls = bells.filter(function(m){ var x = HB.anchorOf(m, S.set.lo, S.set.hi, sp); return HB.doubles(m, S.set.lo, S.set.hi, sp) && a[x] !== undefined; });
+  var hasTreble = dbls.length && dbls.every(function(m){ var x = HB.anchorOf(m, S.set.lo, S.set.hi, sp), n = HB.letterNat(m, sp); return a[x] === a[m] || (n !== m && a[n] === a[m]); });   // only when it is true for all of them (r4 code #11)
   $('legend').textContent = bells.length ? 'Bass on the left, treble on the right, as the ringers see the table. Sharps and flats sit between their two naturals and go with their letter as written.' + (hasTreble ? ' Bells above C7 are rung four-in-hand by the ringer of the same note an octave down' + (S.opt.cs7 === 'c7' && bells.indexOf(97) >= 0 ? ', except C♯7, which goes with C7 (your choir setting).' : '.') : '') + (v.moves.length ? ' Red dot = covering for someone this week.' : '') : 'Add some bells in step 2.';
-  var hc = homeChart();
   $('who').innerHTML = S.ringers.map(function(r, i){
-    var mine = HB.bellsOf(a, r.id), n = mine.length, w = '', wk = HB.work(mine, wOf(p)), nat = mine.filter(HB.isNat), run = nat.filter(function(m){ return octaveHeld(m, nat) === null; }), fih = fourInHand(mine);
-    var head = '<span class="pos">' + esc(posLabel(r.id)) + (r.lock ? ' · 🔒' : '') + '</span><b>' + esc(rName(r.id)) + '</b>';
+    var mine = HB.bellsOf(a, r.id), n = mine.length, w = '', wk = HB.work(mine, wf), nat = mine.filter(HB.isNat), run = nat.filter(function(m){ return octaveHeld(m, nat) === null; }), fih = fourInHand(mine);
+    var head = '<span class="pos">' + esc(posLabel(r.id, hc)) + (r.lock ? ' · 🔒' : '') + '</span><b>' + esc(rName(r.id)) + '</b>';
     if(out[r.id]) return '<div style="--c:' + rColor(r.id) + '">' + head.replace('<b>', '<b class="out">') + 'Out this week</div>';
     if(n === 0) w = 'No bells in this piece.';
-    var sevens = mine.filter(function(m){ return HB.doubles(m, S.set.lo, S.set.hi, spOf(p)) && !(m === 97 && S.opt.cs7 === 'c7'); }), held = mine.filter(function(m){ return octaveHeld(m, mine) !== null; }), fihNote = '';
+    var sevens = mine.filter(function(m){ return HB.doubles(m, S.set.lo, S.set.hi, sp) && !(m === 97 && S.opt.cs7 === 'c7'); }), held = mine.filter(function(m){ return octaveHeld(m, mine) !== null; }), fihNote = '';
     if(n === 0){}
     else if(run.length >= 4 && run[0] >= 84 && sevens.length) w = run.length + ' naturals from ' + L(run[0]) + ' up plus the octave above: hard to ring cleanly (McChesney). Leave out ' + sevens.map(function(m){ return L(m); }).join(' ') + ' this week, or move some bells.';   // r4 director N4
-    else if(wk > HB.LIMIT + 0.01 && !sevens.length && held.length && HB.work(mine.filter(function(m){ return held.indexOf(m) < 0; }), wOf(p)) <= HB.LIMIT + 0.01) fihNote = ' (with fewer ringers, a place for someone who rings four-in-hand)';   // 12-04 reply r2 T1: B6/C7 given out by octave is the handout's fix, not an overload
+    else if(wk > HB.LIMIT + 0.01 && !sevens.length && held.length && HB.work(mine.filter(function(m){ return held.indexOf(m) < 0; }), wf) <= HB.LIMIT + 0.01) fihNote = ' (with fewer ringers, a place for someone who rings four-in-hand)';   // 12-04 reply r2 T1: B6/C7 given out by octave is the handout's fix, not an overload
     else if(wk > HB.LIMIT + 0.01) w = sevens.length ? 'Busy. ' + sevens.map(function(m){ return L(m); }).join(' ') + ' only double the 6s: leave some out if this is too much.' : 'Busier than two usual positions. Consider moving a bell, or check the music.';   // r4 director N11
     else if(run.length >= 5 || (run.length >= 4 && run[run.length-1] < 60)) w = run.length + ' naturals in a row (' + L(run[0]) + '–' + L(run[run.length-1]) + '). That is a lot of moving; check the fast passages.';   // r3 director #7
     return '<div style="--c:' + rColor(r.id) + '">' + head + '<span class="bells">' + (mine.map(L).join(' ') || '–') + '</span>' + (fih ? '<small>' + (/\+[^,]*\+/.test(fih) ? 'In one hand: ' : 'Four-in-hand: ') + esc(fih) + esc(fihNote) + '</small>' : '') + (w ? '<div class="warn">' + esc(w) + '</div>' : '') + '</div>';
@@ -1211,7 +1215,7 @@ window.addEventListener('beforeprint', function(){
   if(PRINT_READY) return;
   $('printArea').innerHTML = chartPrintHTML();
 });
-window.addEventListener('afterprint', function(){ PRINT_READY = false; });
+window.addEventListener('afterprint', function(){ $('printArea').innerHTML = ''; PRINT_READY = false; });
 function cardHTML(r, rows, sub){
   return '<div class="pa-card" style="--c:' + rColor(r.id) + '"><h2>' + esc(rName(r.id)) + '</h2><div class="t">' + esc(posLabel(r.id)) + ' · ' + sub + '</div>' + rows + '</div>';
 }
@@ -1249,11 +1253,11 @@ function csvCell(v){
   return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
 }
 function asCsv(){
-  var p = piece(), v = view(p);
+  var p = piece(), v = view(p), h = homeChart();
   var rows = [['Piece','Position','Usual Range','Ringer','Status','Bells','Bell Count','Four-in-Hand']];
   S.ringers.forEach(function(r, i){
     var out = !!S.out[r.id], mine = out ? [] : HB.bellsOf(v.assign, r.id), fih = out ? '' : fourInHand(mine, p);
-    var h = homeChart(), usualRange = span(HB.bellsOf(h, r.id));
+    var usualRange = span(HB.bellsOf(h, r.id));
     rows.push([pTitle(p), i + 1, usualRange, rName(r.id), out ? 'Out' : (r.lock ? 'Locked' : 'Ringing'), mine.map(L).join(' '), mine.length, fih]);
   });
   return rows.map(function(row){ return row.map(csvCell).join(','); }).join('\r\n');
@@ -1413,14 +1417,14 @@ document.addEventListener('click', function(e){
   }
   if(t.id === 'btnRestore'){
     var f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json';
-    f.onchange = function(){ var rd = new FileReader(); rd.onload = function(){ try{ var o = JSON.parse(rd.result); if(!valid(o)) throw 0;
+    f.onchange = function(){ var file = f.files[0]; if(!file) return; if(file.size > 5e6){ say('That backup file is over 5 MB.'); return; } var rd = new FileReader(); rd.onerror = function(){ say('Couldn\'t read that file.'); }; rd.onload = function(){ try{ var o = JSON.parse(rd.result); if(!valid(o)) throw 0;
       var own = MINE || S; if(!own.example && JSON.stringify(own) !== JSON.stringify(o) && !confirm('Replace everything in Handbell Chart on this device with this backup?\n\nYour choir (' + own.ringers.length + ' ringers) and ' + (own.pieces.length === 1 ? 'your piece' : 'all ' + own.pieces.length + ' pieces') + ' here now will be gone. To keep them, cancel and save a backup first.')) return;
-      MINE = null; $('shareBar').hidden = true; S = o; cleanOver(); U_TOUCH = true; renderAll(); say('Backup restored.'); }catch(e){ say('That file is not a Handbell Chart backup.'); } }; if(f.files[0]) rd.readAsText(f.files[0]); };
+      MINE = null; $('shareBar').hidden = true; S = o; cleanOver(); U_TOUCH = true; renderAll(); say('Backup restored.'); }catch(e){ say('That file is not a Handbell Chart backup.'); } }; rd.readAsText(file); };
     f.click(); return;
   }
   if(t.id === 'btnKeepShared'){ if(!confirm('Replace your own choir and pieces on this device with this chart? Cancel, then use "Back to mine" and "Save a backup" if you want to keep a copy of yours.')) return; MINE = null;
-    (function(){ var p0 = S.pieces[0], u = HB.usual(p0.bells, homeChart(), spOf(p0)); Object.keys(p0.over).forEach(function(m){ if(u[m] === p0.over[m]) delete p0.over[m]; }); })(); $('shareBar').hidden = true; history.replaceState(null, '', location.pathname + location.search); U_TOUCH = true; renderAll(); say('This chart is yours now.'); return; }
-  if(t.id === 'btnBackMine'){ S = MINE; MINE = null; $('shareBar').hidden = true; history.replaceState(null, '', location.pathname + location.search); renderAll(); return; }
+    (function(){ var p0 = S.pieces[0], u = HB.usual(p0.bells, homeChart(), spOf(p0)); Object.keys(p0.over).forEach(function(m){ if(u[m] === p0.over[m]) delete p0.over[m]; }); })(); $('shareBar').hidden = true; try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){} U_TOUCH = true; renderAll(); say('This chart is yours now.'); return; }
+  if(t.id === 'btnBackMine'){ S = MINE; MINE = null; $('shareBar').hidden = true; try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){} renderAll(); return; }
 });
 function setSet(lo, hi, wasEx){
   if(hi < lo){ var x = lo; lo = hi; hi = x; }
@@ -1468,7 +1472,7 @@ function drawSaved(){ closeMenu(); $('title').value = piece().title || ''; rende
 function redraw(){
   LATE = LEFT = false;
   var a = document.activeElement, q = '', s = null, b = null;
-  if(a && a !== document.body){ q = Array.prototype.map.call(a.attributes, function(x){ return x.name.indexOf('data-') === 0 ? '[' + x.name + '="' + x.value + '"]' : ''; }).join(''); try{ s = [a.selectionStart, a.selectionEnd]; }catch(e){} }
+  if(a && a !== document.body){ q = Array.prototype.map.call(a.attributes, function(x){ if(x.name.indexOf('data-') !== 0) return ''; var ev = window.CSS && CSS.escape ? CSS.escape(x.value) : x.value.replace(/["\\]/g, '\\$&'); return '[' + x.name + '="' + ev + '"]'; }).join(''); try{ s = [a.selectionStart, a.selectionEnd]; }catch(e){} }
   drawSaved();
   if(!a || a === document.body || document.activeElement === a) return;
   try{ b = a.id ? document.getElementById(a.id) : q ? document.querySelector(q) : null;
