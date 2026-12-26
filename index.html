@@ -6,11 +6,13 @@
 <title>Handbell Chart: bell assignments for the ringers you have</title>
 <meta name="description" content="Free handbell assignment tool. Pick the bells your piece uses, list your ringers, get the table chart. Nine ringers instead of eleven, or someone out on Sunday? It re-splits the bells in one tap.">
 <link rel="canonical" href="https://samsbench.com/handbell-chart/">
+<meta property="og:type" content="website">
 <meta property="og:title" content="Handbell Chart: who rings which bells">
 <meta property="og:description" content="Bell assignments for the ringers you actually have. Free, no sign-up.">
 <meta property="og:url" content="https://samsbench.com/handbell-chart/">
 <meta property="og:image" content="https://samsbench.com/handbell-chart/og.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f6efe2'/%3E%3Cpath d='M16 4c-1.4 0-2.4 1-2.4 2.3v2C9.6 9.4 7.3 13 7.3 17.1V22L5 24.8h22L24.7 22v-4.9c0-4.1-2.3-7.7-6.3-8.8v-2C18.4 5 17.4 4 16 4z' fill='%23b07d2a'/%3E%3Ccircle cx='16' cy='27.6' r='2.4' fill='%231e1912'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
@@ -195,7 +197,7 @@ footer .free-line{margin:0 0 10px;color:var(--ink);font-size:17px;font-weight:70
     <section class="step" id="sChoir" aria-labelledby="hChoir">
       <header><span class="n">1</span><h2 id="hChoir">Your choir</h2>
         <p>Your bell set and your ringers, bass end first. Everyone gets a usual position that stays the same from piece to piece.</p></header>
-      <p id="exNote" class="note" hidden><span class="example">Example</span> Three octaves, nine ringers, a piece in F, so you can see a chart right away. Change anything to make it yours.</p>
+      <p id="exNote" class="note" hidden><span class="example">Example</span> Three octaves, nine ringers, a piece in F, so you can see a chart right away. Change anything to make it yours, or <button class="btn ghost small" id="btnStartMine" style="margin-left:4px">Clear example &amp; start mine</button></p>
       <div class="row">
         <span>Bell set:</span>
         <button class="btn ghost small" data-set="67,91">2 octaves G4–G6</button>
@@ -235,6 +237,7 @@ footer .free-line{margin:0 0 10px;color:var(--ink);font-size:17px;font-weight:70
         <button class="btn ghost small" data-key="61">D♭</button>
         <button class="btn ghost small" data-key="66">G♭</button>
         <button class="btn ghost small" id="btnClear">Clear</button>
+        <button class="btn ghost small" id="btnSamplePiece" hidden>Load sample (in F)</button>
       </div>
       <div class="row" id="spellRow" style="margin-top:10px" hidden></div>
       <p id="spellNote" style="margin:6px 0 0" hidden>These follow the key. If the music writes one the other way, switch it. A sharp goes to the ringer of the note it raises (G♯ to the G ringer); a flat goes to the ringer of its own letter (A♭ to the A ringer). Written both ways in one piece? The chart gives a bell to one ringer per piece: set the spelling used most, and pencil the other spelling's bars into both ringers' music.</p>
@@ -256,6 +259,7 @@ footer .free-line{margin:0 0 10px;color:var(--ink);font-size:17px;font-weight:70
       <div class="row" style="margin-top:14px">
         <button class="btn" id="btnPrintChart">Print table chart</button>
         <button class="btn" id="btnPrintCards">Print ringer cards</button>
+        <button class="btn ghost" id="btnCsv">Download CSV</button>
         <button class="btn ghost" id="btnCopy">Copy as text</button>
         <button class="btn ghost" id="btnShare">Share link</button>
         <button class="btn ghost" id="btnReset" hidden>Undo my changes to this piece</button>
@@ -308,7 +312,7 @@ footer .free-line{margin:0 0 10px;color:var(--ink);font-size:17px;font-weight:70
       <p class="free-line">Free for every choir. If it helps, tell your area newsletter or guild.</p>
       Handbell Chart by <a href="https://samsbench.com/?via=hb-footer">Sam's Bench (samsbench.com)</a>. Your choir's names stay in this browser; nothing is uploaded. Use "Save a backup" to keep a copy.
       <button class="btn ghost small" id="btnBackup">Save a backup</button> <button class="btn ghost small" id="btnRestore">Restore a backup</button>
-    <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a></p></footer>
+    <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a> · <a href="https://samsbench.com/?via=hb-footer">All tools at samsbench.com</a></p></footer>
   </main>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1022,7 +1026,12 @@ function renderPicker(){
   if($('keySel').innerHTML !== ks) $('keySel').innerHTML = ks;
   $('keySel').value = kv;
   $('keyHint').hidden = !(pcs.length && !HB.validKey(p.key));   // r4 director N2: a guessed key is marked until the director sets one
-  Array.prototype.forEach.call(document.querySelectorAll('[data-key]'), function(b){ b.textContent = pcName(+b.getAttribute('data-key') % 12, sp); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-key]'), function(b){
+    var pc = +b.getAttribute('data-key') % 12, inS = HB.range(S.set.lo, S.set.hi).filter(function(x){ return x % 12 === pc; });
+    b.textContent = pcName(pc, sp);
+    b.setAttribute('aria-pressed', inS.length && inS.every(function(x){ return p.bells.indexOf(x) >= 0; }) ? 'true' : 'false');
+  });
+  $('btnSamplePiece').hidden = p.bells.length > 0;
   $('spellRow').innerHTML = pcs.length ? '<span>Written in the music as:</span>' + pcs.map(function(k){
     var cur = HB.label(60 + k, sp).replace(/\d+$/, ''), alt = HB.label(60 + k, (function(){ var o = {}; o[k] = sp[k] === 'b' ? '#' : 'b'; return o; })()).replace(/\d+$/, '');
     return '<button class="btn ghost small" data-spell="' + k + '" aria-label="' + cur + '. Switch to ' + alt + '" title="Switch to ' + alt + '">' + cur + ' <small>⇄ ' + alt + '</small></button>';
@@ -1170,6 +1179,7 @@ function printNow(html, ev){
 }
 function printChart(){
   var p = piece(), v = view(p), out = outIds();
+  if(!p.bells.length){ say('Add some bells in step 2 before printing.'); return; }
   printNow('<div class="pa-head"><h1>' + esc(pTitle(p)) + '</h1><span>' + S.ringers.length + ' ringers · ' + p.bells.length + ' bells' + (out.length ? ' · this week: ' + esc(out.map(rName).join(', ')) + ' out (underlined = covering)' : '') + '</span></div>'
     + stripHTML(v) + stamp(), 'print-chart');
 }
@@ -1178,9 +1188,10 @@ function cardHTML(r, rows, sub){
 }
 function printCards(){
   var p = piece(), v = view(p);
+  if(!p.bells.length){ say('Add some bells in step 2 before printing.'); return; }
   printNow('<div class="pa-cards">' + S.ringers.filter(function(r){ return !S.out[r.id]; }).map(function(r){
     var mine = HB.bellsOf(v.assign, r.id), fih = fourInHand(mine, p);
-    return cardHTML(r, '<div class="b">' + (mine.map(L).join(' ') || 'No bells in this piece') + '</div>' + (fih ? '<div class="t">Four-in-hand: ' + esc(fih) + '</div>' : ''), esc(pTitle(p)));
+    return cardHTML(r, '<div class="b">' + (mine.map(L).join(' ') || 'No bells in this piece') + '</div>' + (fih ? '<div class="t">' + (/\+[^,]*\+/.test(fih) ? 'In one hand: ' : 'Four-in-hand: ') + esc(fih) + '</div>' : ''), esc(pTitle(p)));
   }).join('') + '</div>' + stamp(), 'print-cards');
 }
 function printSlip(){
@@ -1202,6 +1213,21 @@ function asText(){
   var t = pTitle(p) + ' (' + S.ringers.length + ' ringers' + (out.length ? ', this week without ' + out.map(rName).join(', ') : '') + ')\n';
   S.ringers.forEach(function(r){ if(S.out[r.id]) return; t += posLabel(r.id) + ' · ' + rName(r.id) + ': ' + (HB.bellsOf(v.assign, r.id).map(L).join(' ') || '-') + '\n'; });
   return t + '\nMade with Handbell Chart: ' + SITE + '?via=text\n';
+}
+function csvCell(v){
+  var num = typeof v === 'number'; v = String(v == null ? '' : v);
+  if(!num && /^[=+\-@\t\r]/.test(v)) v = "'" + v;
+  return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+function asCsv(){
+  var p = piece(), v = view(p);
+  var rows = [['Piece','Position','Usual Range','Ringer','Status','Bells','Bell Count','Four-in-Hand']];
+  S.ringers.forEach(function(r, i){
+    var out = !!S.out[r.id], mine = out ? [] : HB.bellsOf(v.assign, r.id), fih = out ? '' : fourInHand(mine, p);
+    var h = homeChart(), usualRange = span(HB.bellsOf(h, r.id));
+    rows.push([pTitle(p), i + 1, usualRange, rName(r.id), out ? 'Out' : (r.lock ? 'Locked' : 'Ringing'), mine.map(L).join(' '), mine.length, fih]);
+  });
+  return rows.map(function(row){ return row.map(csvCell).join(','); }).join('\r\n');
 }
 
 /* ---------- share links: everything after # stays in the browser (GoatCounter never sees it) ---------- */
@@ -1233,7 +1259,18 @@ function openShared(){
 var toastT;
 function say(t){ var el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(function(){ el.style.display = 'none'; }, 3600); }
 function copy(text, ok){
-  function fallback(){ try{ prompt('Copy this:', text); }catch(e){} }
+  function fallback(){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      var copied = document.execCommand && document.execCommand('copy');
+      ta.remove();
+      if(copied){ say(ok); return; }
+    }catch(e){}
+    try{ prompt('Copy this:', text); }catch(e){}
+  }
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ say(ok); }, fallback);
   else fallback();
 }
@@ -1292,7 +1329,16 @@ document.addEventListener('click', function(e){
     var ch1 = respell(p, sp1); cleanOver(); renderAll();
     say((has ? 'Took out every ' + name1 + '.' : 'Added every ' + pcName(pc, spOf(p)) + ' in your set.') + (ch1.length ? ' Now reading ' + ch1.join(', ') + ' (key ' + (HB.validKey(p.key) ? '' : 'looks like ') + HB.keyName(keyOf(p)) + ').' : '')); return;
   }
+  if(t.id === 'btnStartMine'){ started(); S.out = {}; p.title = ''; p.bells = []; p.over = {}; p.spell = {}; p.key = null; renderAll(); $('title').focus(); say('Example cleared. Pick your bell set, ringers, and bells.'); return; }
   if(t.id === 'btnClear'){ started(); p.bells = []; p.over = {}; p.spell = {}; p.key = null; renderAll(); return; }
+  if(t.id === 'btnSamplePiece'){
+    started();
+    var bbs = HB.range(S.set.lo, S.set.hi).filter(function(x){ return x % 12 === 10; });
+    p.bells = HB.sorted(HB.naturals(S.set.lo, S.set.hi).concat(bbs));
+    p.key = [-1, 0]; p.spell = {}; p.over = {};
+    if(!(p.title || '').trim()) p.title = 'Sample piece in F';
+    renderAll(); scrollPickerTo(S.set.lo); say('Loaded a sample piece in F for your set.'); return;
+  }
   if(d.spell){ started(); var sk = +d.spell, sp2 = spOf(p); p.spell = p.spell || {}; p.spell[sk] = sp2[sk] === 'b' ? '#' : 'b';
     respell(p, sp2); renderAll(); say('Now written as ' + pcName(sk, spOf(p)) + '.'); return; }
   if(d.mode){ started(); p.mode = d.mode; track('mode-' + d.mode); renderAll(); return; }
@@ -1312,10 +1358,19 @@ document.addEventListener('click', function(e){
   if(t.id === 'btnPrintChart'){ printChart(); return; }
   if(t.id === 'btnPrintCards'){ printCards(); return; }
   if(t.id === 'btnPrintSlip'){ printSlip(); return; }
-  if(t.id === 'btnCopy'){ track('copy-text'); trackOnce('chart-used'); uExport(false); copy(asText(), 'Copied. Paste it into an email or text to your ringers.'); return; }
+  if(t.id === 'btnCsv'){
+    if(!p.bells.length){ say('Add some bells in step 2 before exporting.'); return; }
+    var cb = new Blob(['\uFEFF' + asCsv()], {type:'text/csv;charset=utf-8'}), ca = document.createElement('a');
+    var slug = pTitle(p).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'handbell-chart';
+    ca.href = URL.createObjectURL(cb); ca.download = slug + '-chart.csv'; document.body.appendChild(ca); ca.click();
+    setTimeout(function(){ URL.revokeObjectURL(ca.href); ca.remove(); }, 500);
+    trackOnce('chart-used'); uExport(false); say('CSV downloaded.'); return;
+  }
+  if(t.id === 'btnCopy'){ if(!p.bells.length){ say('Add some bells in step 2 before copying.'); return; } track('copy-text'); trackOnce('chart-used'); uExport(false); copy(asText(), 'Copied. Paste it into an email or text to your ringers.'); return; }
   if(t.id === 'btnShare'){ track('share'); trackOnce('chart-used'); uExport(true); copy(shareLink(), 'Link copied. Whoever opens it sees this chart; their own stays safe.'); return; }
   if(d.piece){ S.cur = d.piece; renderAll(); return; }
   if(d.newpiece){
+    started();
     var np = {id:uid('p'), title:'', bells:HB.naturals(S.set.lo, S.set.hi), mode:'usual', over:{}, spell:{}, key:null};
     S.pieces.push(np); S.cur = np.id; renderAll(); $('title').focus(); say('New piece: all naturals in your set to start. Change them.'); return;
   }
@@ -1323,7 +1378,9 @@ document.addEventListener('click', function(e){
   if(d.season){ printSeason(); return; }
   if(t.id === 'btnBackup'){
     var blob = new Blob([JSON.stringify(MINE || S, null, 1)], {type:'application/json'}), a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'handbell-chart-backup.json'; document.body.appendChild(a); a.click(); a.remove(); track('backup'); uExport(false); return;
+    a.href = URL.createObjectURL(blob); a.download = 'handbell-chart-backup.json'; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    track('backup'); uExport(false); say('Backup saved to your downloads.'); return;
   }
   if(t.id === 'btnRestore'){
     var f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json';
@@ -1333,7 +1390,7 @@ document.addEventListener('click', function(e){
     f.click(); return;
   }
   if(t.id === 'btnKeepShared'){ if(!confirm('Replace your own choir and pieces on this device with this chart? Cancel, then use "Back to mine" and "Save a backup" if you want to keep a copy of yours.')) return; MINE = null;
-    (function(){ var p0 = S.pieces[0], u = HB.usual(p0.bells, homeChart(), spOf(p0)); Object.keys(p0.over).forEach(function(m){ if(u[m] === p0.over[m]) delete p0.over[m]; }); })(); $('shareBar').hidden = true; history.replaceState(null, '', location.pathname + location.search); save(); say('This chart is yours now.'); return; }
+    (function(){ var p0 = S.pieces[0], u = HB.usual(p0.bells, homeChart(), spOf(p0)); Object.keys(p0.over).forEach(function(m){ if(u[m] === p0.over[m]) delete p0.over[m]; }); })(); $('shareBar').hidden = true; history.replaceState(null, '', location.pathname + location.search); U_TOUCH = true; renderAll(); say('This chart is yours now.'); return; }
   if(t.id === 'btnBackMine'){ S = MINE; MINE = null; $('shareBar').hidden = true; history.replaceState(null, '', location.pathname + location.search); renderAll(); return; }
 });
 function setSet(lo, hi, wasEx){
@@ -1395,6 +1452,11 @@ function takeSaved(){
 }
 window.addEventListener('storage', function(e){ if(e.key === KEY) takeSaved(); });
 window.addEventListener('pageshow', function(e){ if(e.persisted) takeSaved(); });   // Back button: the page slept while the data changed
+window.addEventListener('hashchange', function(){
+  if(location.hash.indexOf('#c=') !== 0) return;
+  if(MINE){ S = MINE; MINE = null; }
+  if(openShared()){ closeMenu(); renderAll(); scrollPickerTo(piece().bells.length ? piece().bells[0] : S.set.lo); }
+});
 document.addEventListener('focusout', function(){ if(LATE){ LEFT = true; setTimeout(function(){ if(LATE && !PTR) redraw(); }, 0); } });
 document.addEventListener('pointerdown', function(e){ PTR = true; EAT = false; if(LATE && !isField(e.target)){ redraw(); EAT = !document.documentElement.contains(e.target); } }, true);   // a button drawn before the change must not act on the new data
 ['pointerup', 'pointercancel'].forEach(function(n){ document.addEventListener(n, function(){ PTR = false; if(LATE && LEFT) setTimeout(function(){ if(LATE) redraw(); }, 0); }, true); });
