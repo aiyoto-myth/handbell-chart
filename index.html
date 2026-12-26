@@ -330,7 +330,7 @@ footer .free-line{margin:0 0 10px;color:var(--ink);font-size:17px;font-weight:70
       <p class="free-line">Free for every choir. If it helps, tell your area newsletter or guild.</p>
       Handbell Chart by <a href="https://samsbench.com/?via=hb-footer">Sam's Bench (samsbench.com)</a>. Your choir's names stay in this browser; nothing is uploaded. Use "Save a backup" to keep a copy.
       <button class="btn ghost small" id="btnBackup">Save a backup</button> <button class="btn ghost small" id="btnRestore">Restore a backup</button>
-    <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a> · <a href="https://samsbench.com/?via=hb-footer">All tools at samsbench.com</a></p></footer>
+    <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or feedback: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/?via=hb-footer">All tools at samsbench.com</a></p></footer>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="printArea"></div>
@@ -1190,16 +1190,28 @@ function stripHTML(v){
     return '<div class="pa-col" style="--c:' + rColor(r.id) + '">' + h + '<div class="b">' + (mine.map(bl).join(' ') || '–') + '</div></div>';
   }).join('') + '</div>';
 }
+var PRINT_READY = false;
 function printNow(html, ev){
+  PRINT_READY = true;
   $('printArea').innerHTML = html; track(ev); trackOnce('chart-used'); uExport(false);
   setTimeout(function(){ window.print(); }, 50);
 }
-function printChart(){
+function chartPrintHTML(){
   var p = piece(), v = view(p), out = outIds();
-  if(!p.bells.length){ say('Add some bells in step 2 before printing.'); return; }
-  printNow('<div class="pa-head"><h1>' + esc(pTitle(p)) + '</h1><span>' + S.ringers.length + ' ringers · ' + p.bells.length + ' bells' + (out.length ? ' · this week: ' + esc(out.map(rName).join(', ')) + ' out (underlined = covering)' : '') + '</span></div>'
-    + stripHTML(v) + stamp(), 'print-chart');
+  if(!p.bells.length) return '<div class="pa-head"><h1>' + esc(pTitle(p)) + '</h1></div><p>No bells selected in step 2 yet.</p>';
+  return '<div class="pa-head"><h1>' + esc(pTitle(p)) + '</h1><span>' + S.ringers.length + ' ringers · ' + p.bells.length + ' bells' + (out.length ? ' · this week: ' + esc(out.map(rName).join(', ')) + ' out (underlined = covering)' : '') + '</span></div>'
+    + stripHTML(v) + stamp();
 }
+function printChart(){
+  var p = piece();
+  if(!p.bells.length){ say('Add some bells in step 2 before printing.'); return; }
+  printNow(chartPrintHTML(), 'print-chart');
+}
+window.addEventListener('beforeprint', function(){
+  if(PRINT_READY) return;
+  $('printArea').innerHTML = chartPrintHTML();
+});
+window.addEventListener('afterprint', function(){ PRINT_READY = false; });
 function cardHTML(r, rows, sub){
   return '<div class="pa-card" style="--c:' + rColor(r.id) + '"><h2>' + esc(rName(r.id)) + '</h2><div class="t">' + esc(posLabel(r.id)) + ' · ' + sub + '</div>' + rows + '</div>';
 }
